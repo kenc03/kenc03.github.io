@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>沖繩獨旅｜1/20 – 1/23</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        ocean: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        },
+                        coral: {
+                            50: '#fff5f2',
+                            100: '#ffe4dc',
+                            400: '#ff8a65',
+                            500: '#ff6e40',
+                            600: '#f4511e',
+                        },
+                        sand: {
+                            50: '#fafaf7',
+                            100: '#f3f1e9',
+                            200: '#e5e0d3',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* 手機版橫向滑動隱藏捲軸 */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        /* 時間軸尾端隱藏線條 */
+        .timeline-item:last-child .timeline-line { display: none; }
+    </style>
+</head>
+<body class="bg-sand-50 text-slate-700 font-sans antialiased selection:bg-ocean-100 selection:text-ocean-900">
+
+    <!-- 頁首 Header -->
+    <header class="relative bg-gradient-to-br from-ocean-900 via-ocean-600 to-cyan-500 text-white overflow-hidden shadow-lg">
+        <!-- 海浪裝飾背景 -->
+        <div class="absolute inset-0 opacity-10 pointer-events-none">
+            <svg class="absolute bottom-0 w-full h-40 sm:h-52" viewBox="0 0 1440 320" preserveAspectRatio="none">
+                <path fill="#ffffff" d="M0,192L48,197.3C96,203,192,213,288,229.3C384,245,480,267,576,250.7C672,235,768,181,864,181.3C960,181,1056,235,1152,234.7C1248,235,1344,181,1392,154.7L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path>
+            </svg>
+        </div>
+
+        <div class="relative max-w-5xl mx-auto px-4 sm:px-6 pt-10 pb-14 sm:pt-14 sm:pb-20">
+            <!-- 標題與乾淨的日期標籤 -->
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-7">
+                <div>
+                    <h1 class="text-3xl sm:text-5xl font-black tracking-tight drop-shadow-sm">
+                        沖繩獨旅
+                    </h1>
+                </div>
+                <span class="inline-flex items-center w-fit bg-white/20 backdrop-blur-md border border-white/30 px-4 py-1.5 rounded-full text-sm sm:text-base font-bold tracking-wide">
+                    1/20 – 1/23
+                </span>
+            </div>
+
+            <!-- 置頂登機證風格航班資訊卡片 -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 mb-4">
+                <!-- 去程 IT230 -->
+                <div class="bg-white text-slate-800 rounded-3xl shadow-xl overflow-hidden border border-white/60">
+                    <div class="bg-gradient-to-r from-amber-500 to-coral-500 text-white px-5 py-2.5 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="text-[11px] font-bold bg-white/25 px-2.5 py-0.5 rounded-full">去程</span>
+                            <span class="text-sm font-bold">台灣虎航 IT230</span>
+                        </div>
+                        <span class="text-xs font-medium opacity-95">1/20 (週三)</span>
+                    </div>
+                    <div class="p-5">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <div class="text-xs text-slate-400 font-medium">桃園 T1</div>
+                                <div class="text-2xl sm:text-3xl font-black text-ocean-900 tracking-tight">TPE</div>
+                                <div class="text-lg font-bold text-slate-800 mt-0.5">06:35</div>
+                                <div class="text-[10px] text-slate-400">UTC+8</div>
+                            </div>
+
+                            <div class="flex-1 flex flex-col items-center px-2">
+                                <span class="text-[11px] font-bold text-coral-600 bg-coral-50 px-2.5 py-0.5 rounded-full border border-coral-100 mb-1.5">IT230</span>
+                                <div class="w-full flex items-center gap-1.5">
+                                    <div class="w-2 h-2 rounded-full bg-ocean-500"></div>
+                                    <div class="flex-1 border-t-2 border-dashed border-slate-300"></div>
+                                    <span class="text-ocean-600 text-sm">✈</span>
+                                    <div class="flex-1 border-t-2 border-dashed border-slate-300"></div>
+                                    <div class="w-2 h-2 rounded-full bg-coral-500"></div>
+                                </div>
+                                <span class="text-[11px] text-slate-500 mt-1">約 1 小時 20 分</span>
+                            </div>
+
+                            <div class="text-right">
+                                <div class="text-xs text-slate-400 font-medium">那霸國際線</div>
+                                <div class="text-2xl sm:text-3xl font-black text-ocean-900 tracking-tight">OKA</div>
+                                <div class="text-lg font-bold text-slate-800 mt-0.5">08:55</div>
+                                <div class="text-[10px] text-slate-400">UTC+9</div>
+                            </div>
+                        </div>
+                        <div class="border-t border-dashed border-slate-200 mt-4 pt-2.5 text-[11px] text-slate-500">
+                            建議最晚 <strong>04:35</strong> 抵達桃園第一航廈辦理報到（05:50 關櫃）。
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 續程/回程 MM486 -->
+                <div class="bg-white text-slate-800 rounded-3xl shadow-xl overflow-hidden border border-white/60">
+                    <div class="bg-gradient-to-r from-ocean-800 to-ocean-600 text-white px-5 py-2.5 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="text-[11px] font-bold bg-white/25 px-2.5 py-0.5 rounded-full">續程/回程</span>
+                            <span class="text-sm font-bold">樂桃航空 MM486</span>
+                        </div>
+                        <span class="text-xs font-medium opacity-95">1/23 (週六)</span>
+                    </div>
+                    <div class="p-5">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <div class="text-xs text-slate-400 font-medium">那霸國內線</div>
+                                <div class="text-2xl sm:text-3xl font-black text-ocean-900 tracking-tight">OKA</div>
+                                <div class="text-lg font-bold text-slate-800 mt-0.5">12:35</div>
+                                <div class="text-[10px] text-slate-400">UTC+9</div>
+                            </div>
+
+                            <div class="flex-1 flex flex-col items-center px-2">
+                                <span class="text-[11px] font-bold text-ocean-700 bg-ocean-50 px-2.5 py-0.5 rounded-full border border-ocean-100 mb-1.5">MM486</span>
+                                <div class="w-full flex items-center gap-1.5">
+                                    <div class="w-2 h-2 rounded-full bg-ocean-500"></div>
+                                    <div class="flex-1 border-t-2 border-dashed border-slate-300"></div>
+                                    <span class="text-ocean-600 text-sm">✈</span>
+                                    <div class="flex-1 border-t-2 border-dashed border-slate-300"></div>
+                                    <div class="w-2 h-2 rounded-full bg-coral-500"></div>
+                                </div>
+                                <span class="text-[11px] text-slate-500 mt-1">約 1 小時 55 分</span>
+                            </div>
+
+                            <div class="text-right">
+                                <div class="text-xs text-slate-400 font-medium">名古屋中部</div>
+                                <div class="text-2xl sm:text-3xl font-black text-ocean-900 tracking-tight">NGO</div>
+                                <div class="text-lg font-bold text-slate-800 mt-0.5">14:30</div>
+                                <div class="text-[10px] text-slate-400">UTC+9</div>
+                            </div>
+                        </div>
+                        <div class="border-t border-dashed border-slate-200 mt-4 pt-2.5 text-[11px] text-slate-500">
+                            建議起飛前 <strong>60–90 分鐘</strong> 抵達那霸機場國內線航廈報到。
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 住宿資訊徽章 -->
+            <div class="bg-white/15 backdrop-blur-md border border-white/25 rounded-2xl px-4 sm:px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                    <span class="text-xl bg-white/20 w-9 h-9 rounded-xl flex items-center justify-center shrink-0">🏨</span>
+                    <div>
+                        <div class="text-[11px] text-ocean-100">連住 3 晚住宿</div>
+                        <div class="text-sm sm:text-base font-bold text-white">Grand Cabin Hotel Naha Oroku</div>
+                    </div>
+                </div>
+                <span class="text-xs bg-white/20 px-3 py-1 rounded-full text-white font-medium w-fit">
+                    小祿站・近那霸機場
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 -mt-6 pb-16 relative z-10 space-y-6">
+
+        <!-- 交通策略與成本分析卡片 -->
+        <section class="bg-white rounded-3xl p-5 sm:p-7 shadow-md border border-sand-200">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                <h2 class="text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-xl bg-coral-100 text-coral-600 flex items-center justify-center text-base">💡</span>
+                    最佳交通策略與成本分析
+                </h2>
+                <span class="inline-flex items-center w-fit bg-ocean-600 text-white text-xs font-bold px-3.5 py-1.5 rounded-full shadow-sm">
+                    推薦：只需租 2 天（1/21–1/22）
+                </span>
+            </div>
+
+            <p class="text-sm text-slate-600 leading-relaxed mb-5">
+                不需要全程租 4 天車！<strong>Day 1（市區與瀨長島）與 Day 4（去機場）</strong>靠單軌電車＋接駁車最省錢方便；將最遠的北中南景點集中在 <strong>Day 2–3（1/21–1/22）租車 2 天</strong>，既能跑完 10 個必去景點，又能省下一半的租車費與停車費。
+            </p>
+
+            <!-- 手機版可橫向滑動的比較表格 -->
+            <div class="overflow-x-auto -mx-2 px-2 pb-1">
+                <div class="flex items-center justify-between mb-2.5 px-1">
+                    <h3 class="text-sm sm:text-base font-bold text-slate-800">租輕型汽車 (K-Car) vs 租機車 (125cc) 兩天比較表 (1/21–1/22)</h3>
+                    <span class="text-[11px] text-slate-400 sm:hidden">← 可左右滑動 →</span>
+                </div>
+                <table class="w-full min-w-[640px] text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="bg-sand-100 text-slate-700 text-xs tracking-wider">
+                            <th class="p-3.5 rounded-tl-xl font-bold w-32">比較項目</th>
+                            <th class="p-3.5 font-bold text-ocean-900 bg-ocean-50/80">
+                                🚗 租輕型汽車（K-Car）
+                            </th>
+                            <th class="p-3.5 rounded-tr-xl font-bold text-slate-800">
+                                🛵 租機車（125cc 速克達）
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-sand-200">
+                        <tr class="bg-white">
+                            <td class="p-3.5 font-bold text-slate-700 bg-sand-50/60">所需駕照</td>
+                            <td class="p-3.5 bg-ocean-50/40 text-slate-700">台灣<strong>普通小型車駕照</strong>＋日文譯本</td>
+                            <td class="p-3.5 text-slate-700">台灣<strong>普通重型機車駕照</strong>＋日文譯本（已具備）</td>
+                        </tr>
+                        <tr class="bg-white">
+                            <td class="p-3.5 font-bold text-slate-700 bg-sand-50/60">2 天總成本估計</td>
+                            <td class="p-3.5 bg-ocean-50/40 text-ocean-900">
+                                <strong>約 ¥12,000–¥15,000</strong>
+                                <div class="text-[11px] text-slate-500 mt-0.5">租車約 ¥8,000–10,000＋油資/過路費/停車約 ¥4,000–5,000</div>
+                            </td>
+                            <td class="p-3.5 text-slate-800">
+                                <strong>約 ¥7,500–¥9,500</strong>
+                                <div class="text-[11px] text-slate-500 mt-0.5">租車約 ¥6,000–8,000＋油資約 ¥1,500</div>
+                            </td>
+                        </tr>
+                        <tr class="bg-white">
+                            <td class="p-3.5 font-bold text-slate-700 bg-sand-50/60">1 月天氣適應度</td>
+                            <td class="p-3.5 bg-ocean-50/40 text-slate-700"><strong>極佳</strong>（有暖氣、遮風避雨）</td>
+                            <td class="p-3.5 text-slate-700"><strong>較辛苦</strong>（1 月海邊約 15–20°C 且海風強，需全套防風雨衣）</td>
+                        </tr>
+                        <tr class="bg-white">
+                            <td class="p-3.5 font-bold text-slate-700 bg-sand-50/60">高速公路通行</td>
+                            <td class="p-3.5 bg-ocean-50/40 text-slate-700"><strong>可以走</strong>（那霸→許田 IC 直達古宇利島，省約 40 分鐘）</td>
+                            <td class="p-3.5 text-slate-700"><strong>125cc 不能上高速公路</strong>（只能走國道 58 號平面道路，耗時較長）</td>
+                        </tr>
+                        <tr class="bg-white">
+                            <td class="p-3.5 font-bold text-slate-700 bg-sand-50/60">古宇利島長途體力</td>
+                            <td class="p-3.5 bg-ocean-50/40 text-slate-700">輕鬆，可放戰利品與水</td>
+                            <td class="p-3.5 text-slate-700">來回近 180 公里，吹風與騎平面道路較累</td>
+                        </tr>
+                        <tr class="bg-white">
+                            <td class="p-3.5 font-bold text-slate-700 bg-sand-50/60">停車與靈活性</td>
+                            <td class="p-3.5 bg-ocean-50/40 text-slate-700">郊區景點多有免費停車場；市區較貴</td>
+                            <td class="p-3.5 text-slate-700">停車免費且隨停隨走，鑽小路靈活</td>
+                        </tr>
+                        <tr class="bg-white">
+                            <td class="p-3.5 font-bold text-slate-700 bg-sand-50/60 rounded-bl-xl">心理壓力（右駕）</td>
+                            <td class="p-3.5 bg-ocean-50/40 text-slate-700">需適應右駕、靠左行駛與方向燈，沖繩車速不快好上手</td>
+                            <td class="p-3.5 text-slate-700 rounded-br-xl">操作與台灣相同，注意靠左行駛與路口標誌</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 精簡選擇建議卡片 -->
+            <div class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="bg-ocean-50 border border-ocean-200 rounded-2xl p-4">
+                    <div class="text-sm font-bold text-ocean-900 flex items-center gap-1.5 mb-1.5">
+                        <span>🚗</span> 有汽車駕照：強烈推薦租 K-Car
+                    </div>
+                    <p class="text-xs sm:text-sm text-ocean-800 leading-relaxed">
+                        建議租 <strong>1/21–1/22 兩天即可</strong>。能走高速公路且有暖氣遮風，Day 2 跑古宇利島、萬座毛、殘波岬、美國村會輕鬆許多。
+                    </p>
+                </div>
+                <div class="bg-coral-50 border border-coral-100 rounded-2xl p-4">
+                    <div class="text-sm font-bold text-coral-600 flex items-center gap-1.5 mb-1.5">
+                        <span>🛵</span> 只騎 125cc 機車：行前 3 大提醒
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        做好<strong>保暖裝備</strong>（防風外套/手套/雨衣）、Day 2 提早於 <strong>08:00 前出發</strong>走平面道路，並多利用<strong>道之驛許田</strong>休息。
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 互動式每日行程分頁 Tabs -->
+        <section>
+            <div class="bg-white rounded-2xl shadow-sm p-1.5 mb-5 border border-sand-200 overflow-x-auto no-scrollbar">
+                <nav class="flex gap-1.5 min-w-max sm:min-w-0" aria-label="行程分頁">
+                    <button onclick="switchTab('day1')" id="tab-day1" class="tab-btn flex-1 px-4 py-3 rounded-xl text-sm font-bold transition-all bg-ocean-600 text-white shadow-sm">
+                        Day 1 (1/20)
+                    </button>
+                    <button onclick="switchTab('day2')" id="tab-day2" class="tab-btn flex-1 px-4 py-3 rounded-xl text-sm font-bold transition-all text-slate-600 hover:bg-ocean-50 hover:text-ocean-700">
+                        Day 2 (1/21)
+                    </button>
+                    <button onclick="switchTab('day3')" id="tab-day3" class="tab-btn flex-1 px-4 py-3 rounded-xl text-sm font-bold transition-all text-slate-600 hover:bg-ocean-50 hover:text-ocean-700">
+                        Day 3 (1/22)
+                    </button>
+                    <button onclick="switchTab('day4')" id="tab-day4" class="tab-btn flex-1 px-4 py-3 rounded-xl text-sm font-bold transition-all text-slate-600 hover:bg-ocean-50 hover:text-ocean-700">
+                        Day 4 (1/23)
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Day 1 -->
+            <div id="content-day1" class="tab-panel fade-in bg-white rounded-3xl p-5 sm:p-8 shadow-sm border border-sand-200">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 border-b border-sand-100 mb-6">
+                    <div>
+                        <span class="text-xs font-bold tracking-wider text-ocean-600">DAY 1 ・ 1/20 (週三)</span>
+                        <h3 class="text-xl sm:text-2xl font-bold text-slate-800 mt-1">市區經典與瀨長島夕陽</h3>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 text-xs font-bold bg-ocean-50 text-ocean-700 border border-ocean-100 px-3.5 py-1.5 rounded-full w-fit">
+                        🚝 免租車・單軌 ＋ 巴士
+                    </span>
+                </div>
+
+                <div class="space-y-0">
+                    <div class="timeline-item relative flex gap-3 sm:gap-5 pb-7">
+                        <div class="timeline-line absolute left-[3.5rem] sm:left-[4.75rem] top-6 bottom-0 w-0.5 bg-ocean-100"></div>
+                        <div class="w-14 sm:w-18 shrink-0 text-right pt-0.5">
+                            <span class="text-sm font-bold text-ocean-700">08:55</span>
+                        </div>
+                        <div class="relative z-10 w-3 h-3 mt-2 rounded-full bg-coral-500 ring-4 ring-coral-100 shrink-0"></div>
+                        <div class="flex-1 bg-sand-50 rounded-2xl p-4 border border-sand-100">
+                            <h4 class="font-bold text-slate-800">抵達那霸 → 小祿飯店寄放行李</h4>
+                            <p class="text-sm text-slate-600 mt-1 leading-relaxed">IT230 抵達那霸機場，搭單軌電車至小祿站，先到 <strong>Grand Cabin Hotel Naha Oroku</strong> 寄放行李。</p>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item relative flex gap-3 sm:gap-5 pb-7">
+                        <div class="timeline-line absolute left-[3.5rem] sm:left-[4.75rem] top-6 bottom-0 w-0.5 bg-ocean-100"></div>
+                        <div class="w-14 sm:w-18 shrink-0 text-right pt-0.5">
+                            <span class="text-sm font-bold text-ocean-700">11:00</span>
+                        </div>
+                        <div class="relative z-10 w-3 h-3 mt-2 rounded-full bg-ocean-500 ring-4 ring-ocean-100 shrink-0"></div>
+                        <div class="flex-1 bg-sand-50 rounded-2xl p-4 border border-sand-100">
+                            <h4 class="font-bold text-slate-800">⛩️ 波上宮</h4>
+                            <p class="text-sm text-slate-600 mt-1 leading-relaxed">搭單軌至「縣廳前站」步行前往懸崖上的神社，祈求獨旅平安並收集御朱印。</p>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item relative flex gap-3 sm:gap-5 pb-7">
+                        <div class="timeline-line absolute left-[3.5rem] sm:left-[4.75rem] top-6 bottom-0 w-0.5 bg-ocean-100"></div>
+                        <div class="w-14 sm:w-18 shrink-0 text-right pt-0.5">
+                            <span class="text-sm font-bold text-ocean-700">12:45</span>
+                        </div>
+                        <div class="relative z-10 w-3 h-3 mt-2 rounded-full bg-ocean-500 ring-4 ring-ocean-100 shrink-0"></div>
+                        <div class="flex-1 bg-sand-50 rounded-2xl p-4 border border-sand-100">
+                            <h4 class="font-bold text-slate-800">🍣 泊いゆまち（泊港漁市場）</h4>
+                            <p class="text-sm text-slate-600 mt-1 leading-relaxed">中午前後抵達吃新鮮生魚片與海鮮丼當午餐（下午攤位會陸續收攤，建議早點來）。</p>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item relative flex gap-3 sm:gap-5 pb-7">
+                        <div class="timeline-line absolute left-[3.5rem] sm:left-[4.75rem] top-6 bottom-0 w-0.5 bg-ocean-100"></div>
+                        <div class="w-14 sm:w-18 shrink-0 text-right pt-0.5">
+                            <span class="text-sm font-bold text-ocean-700">15:00</span>
+                        </div>
+                        <div class="relative z-10 w-3 h-3 mt-2 rounded-full bg-coral-500 ring-4 ring-coral-100 shrink-0"></div>
+                        <div class="flex-1 bg-sand-50 rounded-2xl p-4 border border-sand-100">
+                            <h4 class="font-bold text-slate-800">✈️ 瀨長島（Umikaji Terrace）</h4>
+                            <p class="text-sm text-slate-600 mt-1 leading-relaxed">從赤嶺站搭 TK02 直達接駁車前往，純白地中海露台看飛機起降、喝下午茶等夕陽。</p>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item relative flex gap-3 sm:gap-5 pb-1">
+                        <div class="timeline-line absolute left-[3.5rem] sm:left-[4.75rem] top-6 bottom-0 w-0.5 bg-ocean-100"></div>
+                        <div class="w-14 sm:w-18 shrink-0 text-right pt-0.5">
+                            <span class="text-sm font-bold text-ocean-700">17:30</span>
+                        </div>
+                        <div class="relative z-10 w-3 h-3 mt-2 rounded-full bg-ocean-500 ring-4 ring-ocean-100 shrink-0"></div>
+                        <div class="flex-1 bg-sand-50 rounded-2xl p-4 border border-sand-100">
+                            <h4 class="font-bold text-slate-800">🛍️ 國際通</h4>
+                            <p class="text-sm text-slate-600 mt-1 leading-relaxed">享用沖繩料理或拉麵晚餐、採買伴手禮，結束後搭單軌電車返回小祿飯店休息。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Day 2 -->
+            <div id="content-day2" class="tab-panel hidden fade-in bg-white rounded-3xl p-5 sm:p-8 shadow-sm border border-sand-200">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 border-b border-sand-100 mb-6">
+                    <div>
+                        <span class="text-xs font-bold tracking-wider text-coral-600">DAY 2 ・ 1/21 (週四)</span>
+                        <h3 class="text-xl sm:text-2xl font-bold text-slate-800 mt-1">北部古宇利島與西海岸絕景</h3>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 text-xs font-bold bg-coral-50 text-coral-600 border border-coral-100 px-3.5 py-1.5 rounded-full w-fit">
+                        🚗 租車 Day 1・早出晚歸
+                    </span>
+                </div>
+
+                <div class="space-y-0">
+                    <div class="timeline-item relative flex gap-3 sm:gap-5 pb-7">
+                        <div class="timeline-line absolute left-[3.5rem] sm:left-[4.75rem] top-6 bottom-0 w-0.5 bg-ocean-100"></div>
+                        <div class="w-14 sm:w-18 shrink-0 text-right pt-0.5">
+                            <span class="text-sm font-bold text-ocean-700">08:30</span>
+                        </div>
+                        <div class="relative z-10 w-3 h-3 mt-2 rounded-full bg-coral-500 ring-4 ring-coral-100 shrink-0"></div>
+                        <div class="flex-1 bg-sand-50 rounded-2xl p-4 border border-sand-100">
+                            <h4 class="font-bold text-slate-800">取車出發 → 🌊 古宇利島（古宇利大橋）</h4>
+                            <p class="text-sm text-slate-600 mt-1 leading-relaxed">走高速公路直奔最北邊（約 1.5–2 小時），開上壯觀的跨海大橋欣賞湛藍大海，順道在島上吃午餐。</p>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item relative flex gap-3 sm:gap-5 pb-7">
+                        <div class="timeline-line absolute left-[3.5rem] sm:left-[4.75rem] top-6 bottom-0 w-0.5 bg-ocean-100"></div>
+                        <div class="w-14 sm:w-18 shrink-0 text-right pt-0.5">
+                            <span class="text-sm font-bold text-ocean-700">12:30</span>
+                        </div>
+                        <div class="relative z-10 w-3 h-3 mt-2 rounded-full bg-ocean-500 ring-4 ring-ocean-100 shrink-0"></div>
+                        <div class="flex-1 bg-sand-50 rounded-2xl p-4 border border-sand-100">
+                            <h4 class="font-bold text-slate-800">🐘 萬座毛</h4>
+                            <p class="text-sm text-slate-600 mt-1 leading-relaxed">南下恩納村欣賞知名的象鼻珊瑚礁斷崖，沿著步道散步拍照（停留約 45 分鐘）。</p>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item relative flex gap-3 sm:gap-5 pb-7">
+                        <div class="timeline-line absolute left-[3.5rem] sm:left-[4.75rem] top-6 bottom-0 w-0.5 bg-ocean-100"></div>
+                        <div class="w-14 sm:w-18 shrink-0 text-right pt-0.5">
+                            <span class="text-sm font-bold text-ocean-700">14:30</span>
+                        </div>
+                        <div class="relative z-10 w-3 h-3 mt-2 rounded-full bg-ocean-500 ring-4 ring-ocean-100 shrink-0"></div>
+                        <div class="flex-1 bg-sand-50 rounded-2xl p-4 border border-sand-100">
+                            <h4 class="font-bold text-slate-800">🗼 殘波岬 & 燈塔</h4>
+                            <p class="text-sm text-slate-600 mt-1 leading-relaxed">燈塔開放至 16:30，請務必提早抵達。白色燈塔搭配絕美斷崖海景非常壯觀。</p>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item relative flex gap-3 sm:gap-5 pb-1">
+                        <div class="timeline-line absolute left-[3.5rem] sm:left-[4.75rem] top-6 bottom-0 w-0.5 bg-ocean-100"></div>
+                        <div class="w-14 sm:w-18 shrink-0 text-right pt-0.5">
+                            <span class="text-sm font-bold text-ocean-700">16:30</span>
+                        </div>
+                        <div class="relative z-10 w-3 h-3 mt-2 rounded-full bg-coral-500 ring-4 ring-coral-100 shrink-0"></div>
+                        <div class="flex-1 bg-sand-50 rounded-2xl p-4 border border-sand-100">
+                            <h4 class="font-bold text-slate-800">🎡 美國村</h4>
+                            <p class="text-sm text-slate-600 mt-1 leading-relaxed">剛好趕上北谷町海邊夕陽！在美式懷舊商圈逛街、吃漢堡或塔可飯晚餐，晚上返回小祿住宿。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Day 3 -->
+            <div id="content-day3" class="tab-panel hidden fade-in bg-white rounded-3xl p-5 sm:p-8 shadow-sm border border-sand-200">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 border-b border-sand-100 mb-6">
+                    <div>
+                        <span class="text-xs font-bold tracking-wider text-ocean-600">DAY 3 ・ 1/22 (週五)</span>
+                        <h3 class="text-xl sm:text-2xl font-bold text-slate-800 mt-1">南部自然奇觀與還車</h3>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 text-xs font-bold bg-coral-50 text-coral-600 border border-coral-100 px-3.5 py-1.5 rounded-full w-fit">
+                        🚗 租車 Day 2・18:00 前還車
+                    </span>
+                </div>
+
+                <div class="space-y-0">
+                    <div class="timeline-item relative flex gap-3 sm:gap-5 pb-7">
+                        <div class="timeline-line absolute left-[3.5rem] sm:left-[4.75rem] top-6 bottom-0 w-0.5 bg-ocean-100"></div>
+                        <div class="w-14 sm:w-18 shrink-0 text-right pt-0.5">
+                            <span class="text-sm font-bold text-ocean-700">09:30</span>
+                        </div>
+                        <div class="relative z-10 w-3 h-3 mt-2 rounded-full bg-ocean-500 ring-4 ring-ocean-100 shrink-0"></div>
+                        <div class="flex-1 bg-sand-50 rounded-2xl p-4 border border-sand-100">
+                            <h4 class="font-bold text-slate-800">🦇 玉泉洞（沖繩世界）</h4>
+                            <p class="text-sm text-slate-600 mt-1 leading-relaxed">參觀壯觀的天然鐘乳石洞、欣賞琉球太鼓表演，建議預留 2–2.5 小時。</p>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item relative flex gap-3 sm:gap-5 pb-7">
+                        <div class="timeline-line absolute left-[3.5rem] sm:left-[4.75rem] top-6 bottom-0 w-0.5 bg-ocean-100"></div>
+                        <div class="w-14 sm:w-18 shrink-0 text-right pt-0.5">
+                            <span class="text-sm font-bold text-ocean-700">12:30</span>
+                        </div>
+                        <div class="relative z-10 w-3 h-3 mt-2 rounded-full bg-ocean-500 ring-4 ring-ocean-100 shrink-0"></div>
+                        <div class="flex-1 bg-sand-50 rounded-2xl p-4 border border-sand-100">
+                            <h4 class="font-bold text-slate-800">🌊 知念岬公園</h4>
+                            <p class="text-sm text-slate-600 mt-1 leading-relaxed">沿著南部海岸線開約 25 分鐘，擁有 270 度無敵海景視野，附近可順便吃午餐休息。</p>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item relative flex gap-3 sm:gap-5 pb-1">
+                        <div class="timeline-line absolute left-[3.5rem] sm:left-[4.75rem] top-6 bottom-0 w-0.5 bg-ocean-100"></div>
+                        <div class="w-14 sm:w-18 shrink-0 text-right pt-0.5">
+                            <span class="text-sm font-bold text-coral-600">17:30</span>
+                        </div>
+                        <div class="relative z-10 w-3 h-3 mt-2 rounded-full bg-coral-500 ring-4 ring-coral-100 shrink-0"></div>
+                        <div class="flex-1 bg-sand-50 rounded-2xl p-4 border border-sand-100">
+                            <h4 class="font-bold text-slate-800">⛽ 加滿油 → 18:00 前完成還車</h4>
+                            <p class="text-sm text-slate-600 mt-1 leading-relaxed">返回那霸小祿地區歸還車輛，晚上自由活動、補買伴手禮並整理行李。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Day 4 -->
+            <div id="content-day4" class="tab-panel hidden fade-in bg-white rounded-3xl p-5 sm:p-8 shadow-sm border border-sand-200">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 border-b border-sand-100 mb-6">
+                    <div>
+                        <span class="text-xs font-bold tracking-wider text-coral-600">DAY 4 ・ 1/23 (週六)</span>
+                        <h3 class="text-xl sm:text-2xl font-bold text-slate-800 mt-1">退房 → 那霸機場飛名古屋</h3>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 text-xs font-bold bg-ocean-50 text-ocean-700 border border-ocean-100 px-3.5 py-1.5 rounded-full w-fit">
+                        🚝 免租車・單軌去機場
+                    </span>
+                </div>
+
+                <div class="space-y-0">
+                    <div class="timeline-item relative flex gap-3 sm:gap-5 pb-7">
+                        <div class="timeline-line absolute left-[3.5rem] sm:left-[4.75rem] top-6 bottom-0 w-0.5 bg-ocean-100"></div>
+                        <div class="w-14 sm:w-18 shrink-0 text-right pt-0.5">
+                            <span class="text-sm font-bold text-ocean-700">09:30</span>
+                        </div>
+                        <div class="relative z-10 w-3 h-3 mt-2 rounded-full bg-ocean-500 ring-4 ring-ocean-100 shrink-0"></div>
+                        <div class="flex-1 bg-sand-50 rounded-2xl p-4 border border-sand-100">
+                            <h4 class="font-bold text-slate-800">飯店退房 → 單軌電車直達機場</h4>
+                            <p class="text-sm text-slate-600 mt-1 leading-relaxed">從小祿站搭單軌電車至那霸機場國內線航廈（車程僅約 10–15 分鐘）。</p>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item relative flex gap-3 sm:gap-5 pb-1">
+                        <div class="timeline-line absolute left-[3.5rem] sm:left-[4.75rem] top-6 bottom-0 w-0.5 bg-ocean-100"></div>
+                        <div class="w-14 sm:w-18 shrink-0 text-right pt-0.5">
+                            <span class="text-sm font-bold text-coral-600">10:30</span>
+                        </div>
+                        <div class="relative z-10 w-3 h-3 mt-2 rounded-full bg-coral-500 ring-4 ring-coral-100 shrink-0"></div>
+                        <div class="flex-1 bg-sand-50 rounded-2xl p-4 border border-sand-100">
+                            <h4 class="font-bold text-slate-800">✈ 辦理樂桃 MM486 報到飛往名古屋</h4>
+                            <p class="text-sm text-slate-600 mt-1 leading-relaxed">託運行李後逛逛國內線航廈買豬肉蛋飯糰，<strong>12:35</strong> 起飛，預計 <strong>14:30</strong> 抵達名古屋中部國際機場 (NGO)。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 出發前準備清單（localStorage 自動記憶） -->
+        <section class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-sand-200">
+            <div class="flex items-center justify-between mb-2">
+                <h2 class="text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-xl bg-ocean-100 text-ocean-700 flex items-center justify-center text-base">✅</span>
+                    出發前準備清單
+                </h2>
+                <span id="checklist-progress" class="text-xs font-bold bg-ocean-50 text-ocean-700 px-3 py-1 rounded-full">0 / 11 (0%)</span>
+            </div>
+
+            <!-- 進度條 -->
+            <div class="w-full h-2.5 bg-sand-100 rounded-full overflow-hidden mb-3">
+                <div id="checklist-progress-bar" class="h-full bg-gradient-to-r from-ocean-500 to-coral-400 transition-all duration-300 rounded-full" style="width: 0%;"></div>
+            </div>
+            <p class="text-xs text-slate-400 mb-4">點擊即可勾選，進度會自動保存在您的瀏覽器中。</p>
+
+            <div id="checklist-container" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <!-- 由 JavaScript 動態渲染 -->
+            </div>
+
+            <div class="flex justify-end mt-4">
+                <button onclick="resetChecklist()" class="text-xs text-slate-400 hover:text-coral-500 transition py-1 px-2">
+                    ↺ 一鍵重設勾選
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-sand-100 border-t border-sand-200 py-7 text-center text-xs text-slate-500">
+        <p>祝您沖繩與名古屋獨旅平安順利 🌺✈</p>
+    </footer>
+
+    <script>
+        // --- 1. 每日行程 Tab 切換 ---
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-ocean-600', 'text-white', 'shadow-sm');
+                btn.classList.add('text-slate-600', 'hover:bg-ocean-50', 'hover:text-ocean-700');
+            });
+
+            const targetPanel = document.getElementById(`content-${tabId}`);
+            if (targetPanel) {
+                targetPanel.classList.remove('hidden');
+                targetPanel.classList.remove('fade-in');
+                void targetPanel.offsetWidth;
+                targetPanel.classList.add('fade-in');
+            }
+
+            const activeBtn = document.getElementById(`tab-${tabId}`);
+            if (activeBtn) {
+                activeBtn.classList.add('bg-ocean-600', 'text-white', 'shadow-sm');
+                activeBtn.classList.remove('text-slate-600', 'hover:bg-ocean-50', 'hover:text-ocean-700');
+            }
+        }
+        // --- 2. 出發前準備清單（指定 11 項＋localStorage） ---
+        const STORAGE_KEY = 'okinawa_solo_checklist_v4';
+        const defaultItems = [
+            { id: 'passport', label: '護照', icon: '🛂', category: '證件/金融', done: false },
+            { id: 'credit_card', label: '信用卡', icon: '💳', category: '證件/金融', done: false },
+            { id: 'jpy_cash', label: '日幣現金', icon: '💴', category: '證件/金融', done: false },
+            { id: 'vjw', label: 'VisitJapanWeb更新', icon: '📱', category: '證件/金融', done: false },
+            { id: 'esim', label: 'ESim', icon: '📶', category: '3C電子', done: false },
+            { id: 'jp_license', label: '日文駕照譯本', icon: '📄', category: '證件/金融', done: false },
+            { id: 'tw_license', label: '台灣駕照正本', icon: '🪪', category: '證件/金融', done: false },
+            { id: 'goshuin', label: '御朱印帳', icon: '⛩️', category: '其他小物', done: false },
+            { id: 'powerbank', label: '行動電源', icon: '🔋', category: '3C電子', done: false },
+            { id: 'certificate', label: '結訓令（照片）', icon: '🖼️', category: '其他小物', done: false },
+            { id: 'chargers', label: '充電器（手機、筆電、手錶）', icon: '🔌', category: '3C電子', done: false },
+        ];
+
+        function loadChecklist() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                return saved ? JSON.parse(saved) : defaultItems;
+            } catch (e) {
+                return defaultItems;
+            }
+        }
+
+        function saveChecklist(items) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+            } catch (e) {}
+        }
+
+        function renderChecklist() {
+            const container = document.getElementById('checklist-container');
+            const progressEl = document.getElementById('checklist-progress');
+            const progressBarEl = document.getElementById('checklist-progress-bar');
+            const items = loadChecklist();
+
+            const doneCount = items.filter(i => i.done).length;
+            const percent = items.length ? Math.round((doneCount / items.length) * 100) : 0;
+
+            progressEl.textContent = `${doneCount} / ${items.length} (${percent}%)`;
+            progressBarEl.style.width = `${percent}%`;
+
+            const categoryStyles = {
+                '證件/金融': 'bg-ocean-50 text-ocean-700 border-ocean-100',
+                '3C電子': 'bg-coral-50 text-coral-600 border-coral-100',
+                '其他小物': 'bg-sand-100 text-slate-600 border-sand-200'
+            };
+
+            container.innerHTML = items.map((item, idx) => `
+                <label class="flex items-center justify-between gap-2.5 p-3.5 rounded-2xl border cursor-pointer transition-all select-none ${
+                    item.done
+                        ? 'bg-ocean-50/70 border-ocean-200 text-slate-400 line-through'
+                        : 'bg-sand-50 border-sand-200 text-slate-700 hover:border-ocean-300'
+                }">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleCheckItem(${idx})"
+                            class="w-5 h-5 rounded accent-ocean-600 cursor-pointer shrink-0">
+                        <span class="text-base shrink-0">${item.icon}</span>
+                        <span class="text-sm font-medium truncate">${item.label}</span>
+                    </div>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0 ${item.done ? 'bg-white/60 text-slate-400 border-slate-200' : categoryStyles[item.category]}">
+                        ${item.category}
+                    </span>
+                </label>
+            `).join('');
+        }
+
+        function toggleCheckItem(idx) {
+            const items = loadChecklist();
+            items[idx].done = !items[idx].done;
+            saveChecklist(items);
+            renderChecklist();
+        }
+
+        function resetChecklist() {
+            saveChecklist(defaultItems.map(i => ({ ...i, done: false })));
+            renderChecklist();
+        }
+
+        window.onload = function() {
+            renderChecklist();
+        };
+    </script>
+</body>
+</html>
