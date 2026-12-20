@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ken's Trip | kenc03 專屬旅遊誌</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Noto Sans TC & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome 6 CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+    <!-- Leaflet.js CSS & JS (免費開源互動地圖) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- Tailwind 自訂色票與字體 -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                        serif: ['"Playfair Display"', '"Noto Sans TC"', 'serif'],
+                    },
+                    colors: {
+                        ocean: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        },
+                        coral: {
+                            50: '#fff5f2',
+                            100: '#ffe4dc',
+                            400: '#ff8a65',
+                            500: '#ff6e40',
+                            600: '#f4511e',
+                        },
+                        sand: {
+                            50: '#FAFAF7',
+                            100: '#f3f1e9',
+                            200: '#e5e0d3',
+                        },
+                        darkbg: {
+                            DEFAULT: '#0f172a',
+                            card: '#1e293b',
+                            border: '#334155',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body, header, footer, main {
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+        }
+
+        /* 玻璃擬態頂部導覽列 */
+        .glass-nav {
+            background: rgba(250, 250, 247, 0.86);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+        .dark .glass-nav {
+            background: rgba(15, 23, 42, 0.86);
+        }
+
+        /* SPA 分頁平滑切換動畫 */
+        .page-view {
+            display: none;
+            opacity: 0;
+            transform: translateY(8px);
+        }
+        .page-view.active {
+            display: block;
+            animation: pageFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes pageFadeIn {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 手機版橫向滑動隱藏捲軸 */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* 時間軸尾端隱藏線條 */
+        .timeline-item:last-child .timeline-line { display: none; }
+
+        /* 專頁地圖高度與 Leaflet Popup 美化 */
+        #dedicated-map {
+            height: 100%;
+            min-height: 460px;
+            width: 100%;
+            z-index: 10;
+        }
+        .leaflet-popup-content-wrapper {
+            border-radius: 1rem !important;
+            padding: 0 !important;
+            overflow: hidden;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.2) !important;
+        }
+        .leaflet-popup-content {
+            margin: 0 !important;
+            width: 240px !important;
+        }
+        .sidebar-item.active-pin {
+            border-color: #0284c7 !important;
+            background-color: rgba(2, 132, 199, 0.08) !important;
+        }
+        .dark .sidebar-item.active-pin {
+            border-color: #38bdf8 !important;
+            background-color: rgba(56, 189, 248, 0.14) !important;
+        }
+
+        /* 自訂捲軸（地圖側邊欄） */
+        .custom-scroll::-webkit-scrollbar { width: 6px; }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(2, 132, 199, 0.28);
+            border-radius: 999px;
+        }
+
+        /* Toast 通知 */
+        @keyframes toastUp {
+            from { opacity: 0; transform: translate(-50%, 16px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+        .toast-show {
+            animation: toastUp 0.25s ease forwards;
+        }
+    </style>
+</head>
+<body class="bg-sand-50 text-slate-700 dark:bg-darkbg dark:text-slate-200 font-sans antialiased selection:bg-ocean-100 selection:text-ocean-900 min-h-screen flex flex-col">
+
+    <!-- ==================== 頂部固定玻璃擬態導覽列 ==================== -->
+    <header class="fixed top-0 left-0 w-full z-50 glass-nav border-b border-sand-200/80 dark:border-darkbg-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between">
+            <!-- Logo -->
+            <a href="#about" class="flex items-center gap-2.5 group">
+                <div class="w-9 h-9 rounded-full bg-gradient-to-br from-ocean-600 to-cyan-500 text-white flex items-center justify-center shadow-sm group-hover:rotate-12 transition-transform">
+                    <i class="fa-solid fa-compass text-lg"></i>
+                </div>
+                <div class="leading-tight">
+                    <span class="font-serif text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-wide block">Ken's Trip</span>
+                    <span class="text-[10px] uppercase tracking-[0.2em] text-ocean-600 dark:text-sky-400 font-semibold hidden sm:block">kenc03.github.io</span>
+                </div>
+            </a>
+
+            <!-- 桌面版 3 大 SPA 分頁切換 -->
+            <nav class="hidden md:flex items-center bg-sand-100 dark:bg-darkbg-card p-1.5 rounded-full border border-sand-200 dark:border-darkbg-border">
+                <a href="#about" data-route="about" class="nav-tab px-5 py-2 rounded-full text-sm font-medium transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-user text-xs"></i> 個人介紹
+                </a>
+                <a href="#map" data-route="map" class="nav-tab px-5 py-2 rounded-full text-sm font-medium transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-map-location-dot text-xs"></i> 去過的地方
+                </a>
+                <a href="#plan" data-route="plan" class="nav-tab px-5 py-2 rounded-full text-sm font-medium transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-plane-departure text-xs"></i> 最近旅行規劃
+                </a>
+            </nav>
+
+            <!-- 右側功能按鈕：深淺色模式 + 手機選單 -->
+            <div class="flex items-center gap-2">
+                <button id="theme-toggle" class="w-10 h-10 rounded-full bg-sand-100 dark:bg-darkbg-card hover:bg-ocean-100 dark:hover:bg-slate-700 border border-sand-200 dark:border-darkbg-border flex items-center justify-center transition-colors" aria-label="切換深淺色模式" title="切換深色 / 淺色模式">
+                    <i class="fa-solid fa-moon text-slate-700 dark:hidden"></i>
+                    <i class="fa-solid fa-sun hidden dark:inline text-amber-400"></i>
+                </button>
+                <button id="mobile-menu-btn" class="md:hidden w-10 h-10 rounded-full bg-sand-100 dark:bg-darkbg-card border border-sand-200 dark:border-darkbg-border flex items-center justify-center" aria-label="開啟選單">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- 手機版下拉導覽選單 -->
+        <div id="mobile-menu" class="hidden md:hidden bg-sand-50 dark:bg-darkbg-card border-t border-sand-200 dark:border-darkbg-border px-4 py-3 space-y-1.5 shadow-xl">
+            <a href="#about" data-route="about" class="mobile-tab flex items-center gap-3 px-4 py-2.5 rounded-xl font-medium text-sm">
+                <i class="fa-solid fa-user w-5 text-center"></i> 個人介紹
+            </a>
+            <a href="#map" data-route="map" class="mobile-tab flex items-center gap-3 px-4 py-2.5 rounded-xl font-medium text-sm">
+                <i class="fa-solid fa-map-location-dot w-5 text-center"></i> 去過的地方
+            </a>
+            <a href="#plan" data-route="plan" class="mobile-tab flex items-center gap-3 px-4 py-2.5 rounded-xl font-medium text-sm">
+                <i class="fa-solid fa-plane-departure w-5 text-center"></i> 最近旅行規劃（沖繩）
+            </a>
+        </div>
+    </header>
+
+    <!-- ==================== SPA 主內容區 ==================== -->
+    <main class="flex-grow pt-16 sm:pt-20">
+
+        <!-- ========================================================================= -->
+        <!-- ==================== 分頁 1：個人介紹 (#about，預設首頁) ================= -->
+        <!-- ========================================================================= -->
+        <section id="view-about" class="page-view active">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-16 space-y-10 sm:space-y-12">
+
+                <!-- 1. 雜誌風個人主視覺 Hero -->
+                <div class="bg-white dark:bg-darkbg-card rounded-[2rem] p-7 sm:p-12 border border-sand-200 dark:border-darkbg-border shadow-sm flex flex-col md:flex-row items-center gap-8 sm:gap-12">
+                    <!-- 個人頭像（可自行替換 src 圖片網址） -->
+                    <div class="shrink-0 relative">
+                        <div class="w-40 h-40 sm:w-48 sm:h-48 rounded-[2rem] rotate-2 overflow-hidden border-4 border-sand-100 dark:border-slate-700 shadow-lg bg-ocean-100">
+                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80"
+                                 alt="Ken 個人頭像"
+                                 class="w-full h-full object-cover -rotate-2 scale-110"
+                                 onerror="this.src='https://placehold.co/400x400/0284c7/FFFFFF?text=Ken'">
+                        </div>
+                        <span class="absolute -bottom-3 -right-2 bg-coral-500 text-white text-xs font-bold px-3.5 py-1.5 rounded-full shadow-md">
+                            <i class="fa-solid fa-location-dot mr-1"></i> Taiwan
+                        </span>
+                    </div>
+
+                    <div class="text-center md:text-left space-y-4">
+                        <span class="inline-block text-ocean-600 dark:text-sky-400 font-bold text-xs tracking-[0.2em] uppercase">About The Traveler</span>
+                        <h1 class="font-serif text-3xl sm:text-5xl font-bold text-slate-900 dark:text-white">
+                            Ken <span class="text-lg sm:text-2xl font-sans font-normal text-slate-400">(kenc03)</span>
+                        </h1>
+                        <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl">
+                            嗨，我是 Ken！熱愛獨自背上相機踏上未知的旅程，穿梭在日本神社收集<strong>御朱印</strong>、用鏡頭捕捉城市光影與海岸線的日落。這個網站紀錄了我走過的世界座標，以及正在進行中的下一趟旅行規劃。
+                        </p>
+
+                        <!-- 社群連結按鈕（GitHub / Instagram / Email） -->
+                        <div class="pt-2 flex flex-wrap items-center justify-center md:justify-start gap-2.5">
+                            <a href="https://github.com/kenc03" target="_blank" rel="noopener noreferrer"
+                               class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-900 dark:bg-slate-700 hover:bg-ocean-600 text-white text-xs sm:text-sm font-medium transition-colors">
+                                <i class="fa-brands fa-github"></i> GitHub
+                            </a>
+                            <a href="https://instagram.com" target="_blank" rel="noopener noreferrer"
+                               class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-sand-100 dark:bg-slate-800 hover:bg-coral-500 hover:text-white text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-medium transition-colors border border-sand-200 dark:border-darkbg-border">
+                                <i class="fa-brands fa-instagram"></i> Instagram
+                            </a>
+                            <button onclick="copyEmail()"
+                                    class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-ocean-50 dark:bg-ocean-900/40 hover:bg-ocean-600 hover:text-white text-ocean-700 dark:text-sky-300 text-xs sm:text-sm font-medium transition-colors border border-ocean-200 dark:border-ocean-800">
+                                <i class="fa-solid fa-envelope"></i> Email
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. 個人旅行快速數據列 -->
+                <div class="grid grid-cols-3 gap-3 sm:gap-6">
+                    <div class="bg-white dark:bg-darkbg-card rounded-3xl p-5 sm:p-7 text-center border border-sand-200 dark:border-darkbg-border shadow-sm">
+                        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-ocean-50 dark:bg-ocean-900/40 text-ocean-600 dark:text-sky-400 flex items-center justify-center mx-auto mb-3 text-lg">
+                            <i class="fa-solid fa-earth-asia"></i>
+                        </div>
+                        <div class="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white">8+</div>
+                        <div class="text-[11px] sm:text-sm text-slate-500 dark:text-slate-400 mt-1">探索城市/地區</div>
+                    </div>
+
+                    <div class="bg-white dark:bg-darkbg-card rounded-3xl p-5 sm:p-7 text-center border border-sand-200 dark:border-darkbg-border shadow-sm">
+                        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-coral-50 dark:bg-coral-600/20 text-coral-500 flex items-center justify-center mx-auto mb-3 text-lg">
+                            <i class="fa-solid fa-person-walking-luggage"></i>
+                        </div>
+                        <div class="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white">6</div>
+                        <div class="text-[11px] sm:text-sm text-slate-500 dark:text-slate-400 mt-1">次獨立旅行</div>
+                    </div>
+
+                    <div class="bg-white dark:bg-darkbg-card rounded-3xl p-5 sm:p-7 text-center border border-sand-200 dark:border-darkbg-border shadow-sm">
+                        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-amber-50 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto mb-3 text-lg">
+                            <i class="fa-solid fa-torii-gate"></i>
+                        </div>
+                        <div class="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white">18</div>
+                        <div class="text-[11px] sm:text-sm text-slate-500 dark:text-slate-400 mt-1">收集御朱印</div>
+                    </div>
+                </div>
+
+                <!-- 3. 我的旅行風格與裝備 -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white dark:bg-darkbg-card rounded-3xl p-6 sm:p-8 border border-sand-200 dark:border-darkbg-border shadow-sm space-y-4">
+                        <div class="flex items-center gap-3">
+                            <span class="w-10 h-10 rounded-2xl bg-ocean-100 dark:bg-ocean-900/50 text-ocean-700 dark:text-sky-300 flex items-center justify-center">
+                                <i class="fa-solid fa-compass"></i>
+                            </span>
+                            <h2 class="text-xl font-bold text-slate-900 dark:text-white">我的旅行風格</h2>
+                        </div>
+                        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                            喜歡彈性高、不趕景點的獨旅節奏。習慣自己研究地圖路線與交通成本，白天去神社或自然秘境吹風，傍晚找間在地小店吃飯看夕陽。
+                        </p>
+                        <div class="flex flex-wrap gap-2 pt-1 text-xs font-medium">
+                            <span class="px-3 py-1.5 rounded-full bg-sand-100 dark:bg-slate-800 border border-sand-200 dark:border-slate-700">⛩️ 神社御朱印</span>
+                            <span class="px-3 py-1.5 rounded-full bg-sand-100 dark:bg-slate-800 border border-sand-200 dark:border-slate-700">🚆 鐵道 & 自駕</span>
+                            <span class="px-3 py-1.5 rounded-full bg-sand-100 dark:bg-slate-800 border border-sand-200 dark:border-slate-700">🌅 海岸夕陽控</span>
+                            <span class="px-3 py-1.5 rounded-full bg-sand-100 dark:bg-slate-800 border border-sand-200 dark:border-slate-700">🍜 在地市場美食</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-darkbg-card rounded-3xl p-6 sm:p-8 border border-sand-200 dark:border-darkbg-border shadow-sm space-y-4">
+                        <div class="flex items-center gap-3">
+                            <span class="w-10 h-10 rounded-2xl bg-coral-100 dark:bg-coral-600/20 text-coral-600 dark:text-coral-400 flex items-center justify-center">
+                                <i class="fa-solid fa-suitcase-rolling"></i>
+                            </span>
+                            <h2 class="text-xl font-bold text-slate-900 dark:text-white">隨身必備裝備</h2>
+                        </div>
+                        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                            每次出發都追求輕裝上陣，把行李空間留給當地的回憶、紀念品與一路上蓋滿的御朱印帳。
+                        </p>
+                        <div class="flex flex-wrap gap-2 pt-1 text-xs font-medium">
+                            <span class="px-3 py-1.5 rounded-full bg-ocean-50 dark:bg-ocean-900/40 text-ocean-700 dark:text-sky-300 border border-ocean-100 dark:border-ocean-800">📷 微單眼相機</span>
+                            <span class="px-3 py-1.5 rounded-full bg-coral-50 dark:bg-coral-600/20 text-coral-600 dark:text-coral-300 border border-coral-100 dark:border-coral-500/30">📕 御朱印帳</span>
+                            <span class="px-3 py-1.5 rounded-full bg-sand-100 dark:bg-slate-800 border border-sand-200 dark:border-slate-700">🗺️ QGIS / GeoJSON</span>
+                            <span class="px-3 py-1.5 rounded-full bg-sand-100 dark:bg-slate-800 border border-sand-200 dark:border-slate-700">🔋 行動電源 + eSIM</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. 旅行里程碑時間軸 -->
+                <div class="bg-white dark:bg-darkbg-card rounded-3xl p-6 sm:p-10 border border-sand-200 dark:border-darkbg-border shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+                        <div>
+                            <span class="text-coral-500 font-bold text-xs tracking-widest uppercase">Travel Milestones</span>
+                            <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1">旅行里程碑</h2>
+                        </div>
+                        <a href="#plan" class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-ocean-600 dark:text-sky-400 hover:underline">
+                            查看近期沖繩獨旅規劃 <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    </div>
+
+                    <div class="relative border-l-2 border-ocean-200 dark:border-ocean-800 pl-6 sm:pl-8 space-y-8 ml-2">
+                        <div class="relative">
+                            <span class="absolute -left-[33px] sm:-left-[41px] top-1 w-4 h-4 rounded-full bg-coral-500 border-4 border-white dark:border-darkbg-card"></span>
+                            <div class="text-xs font-bold text-coral-500 tracking-wider">2027 / 01（即將出發）</div>
+                            <h3 class="text-lg font-bold text-slate-900 dark:text-white mt-0.5">沖繩獨旅 → 飛往名古屋</h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">1/20–1/23 安排 4 天 3 夜沖繩北中南自駕/單軌行程，並續飛名古屋中部國際機場。</p>
+                        </div>
+
+                        <div class="relative">
+                            <span class="absolute -left-[33px] sm:-left-[41px] top-1 w-4 h-4 rounded-full bg-ocean-600 border-4 border-white dark:border-darkbg-card"></span>
+                            <div class="text-xs font-bold text-ocean-600 dark:text-sky-400 tracking-wider">2026</div>
+                            <h3 class="text-lg font-bold text-slate-900 dark:text-white mt-0.5">建立專屬旅遊誌 kenc03.github.io</h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">整合 QGIS GeoJSON 地圖視覺化與互動式行程表，記錄每一趟獨旅與足跡。</p>
+                        </div>
+
+                        <div class="relative">
+                            <span class="absolute -left-[33px] sm:-left-[41px] top-1 w-4 h-4 rounded-full bg-coral-500 border-4 border-white dark:border-darkbg-card"></span>
+                            <div class="text-xs font-bold text-coral-500 tracking-wider">2025</div>
+                            <h3 class="text-lg font-bold text-slate-900 dark:text-white mt-0.5">巴黎塞納河畔 & 清邁慢活</h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">解鎖歐洲自由行，並在泰北清邁尼曼區享受了一週的咖啡與古城節奏。</p>
+                        </div>
+
+                        <div class="relative">
+                            <span class="absolute -left-[33px] sm:-left-[41px] top-1 w-4 h-4 rounded-full bg-ocean-600 border-4 border-white dark:border-darkbg-card"></span>
+                            <div class="text-xs font-bold text-ocean-600 dark:text-sky-400 tracking-wider">2024</div>
+                            <h3 class="text-lg font-bold text-slate-900 dark:text-white mt-0.5">冰島一號公路追極光</h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">在雷克雅維克與冰島南岸見證壯麗的極光與冰河湖地貌。</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ========================================================================= -->
+        <!-- ==================== 分頁 2：去過的地方 (#map) ========================== -->
+        <!-- ========================================================================= -->
+        <section id="view-map" class="page-view">
+            <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-5 sm:py-7">
+                <!-- 頁首工具列 + QGIS GeoJSON 匯入按鈕 -->
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-4">
+                    <div>
+                        <span class="text-ocean-600 dark:text-sky-400 font-bold text-xs tracking-widest uppercase">World Footprint & GeoJSON Map</span>
+                        <h1 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mt-0.5">去過的地方地圖</h1>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <!-- 隱藏的 GeoJSON 檔案選擇器 -->
+                        <input id="geojson-file-input" type="file" accept=".geojson,.json" class="hidden">
+
+                        <button onclick="document.getElementById('geojson-file-input').click()"
+                                class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-coral-500 hover:bg-coral-600 text-white shadow-sm transition-colors">
+                            <i class="fa-solid fa-file-import"></i> 匯入 QGIS GeoJSON
+                        </button>
+
+                        <button id="clear-geojson-btn" onclick="clearImportedGeoJSON()"
+                                class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium bg-slate-200 dark:bg-slate-700 hover:bg-red-100 hover:text-red-600 transition-colors">
+                            <i class="fa-solid fa-trash-can"></i> 清除匯入圖層
+                        </button>
+
+                        <button onclick="toggleGeojsonHelp()"
+                                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium bg-white dark:bg-darkbg-card border border-sand-200 dark:border-darkbg-border hover:border-ocean-500 transition-colors">
+                            <i class="fa-regular fa-circle-question text-ocean-600 dark:text-sky-400"></i> 如何嵌入 GitHub？
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 可收合的 QGIS GeoJSON 教學提示條 -->
+                <div id="geojson-help-box" class="hidden mb-4 bg-ocean-50 dark:bg-ocean-900/30 border border-ocean-200 dark:border-ocean-800 rounded-2xl p-4 text-xs sm:text-sm text-ocean-900 dark:text-sky-200 leading-relaxed">
+                    <div class="font-bold mb-1 flex items-center justify-between">
+                        <span><i class="fa-solid fa-lightbulb mr-1.5 text-coral-500"></i> 如何把 QGIS 畫好的 GeoJSON 永久放進你的 GitHub 網站？</span>
+                        <button onclick="toggleGeojsonHelp()" class="text-ocean-600 dark:text-sky-400 hover:opacity-70"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <ol class="list-decimal list-inside space-y-1 opacity-90">
+                        <li>在 QGIS 圖層按右鍵 → <strong>匯出 (Export) → 另存圖徵為 (Save Features As)</strong>，格式選 <strong>GeoJSON</strong>，CRS 務必選 <strong>EPSG:4326 (WGS 84)</strong>。</li>
+                        <li>點上方「匯入 QGIS GeoJSON」或直接把檔案<strong>拖曳進地圖區域</strong>，即可立刻預覽點位與路線！</li>
+                        <li>想永久保存給訪客看：把檔案命名為 <code class="bg-white/70 dark:bg-slate-800 px-1.5 py-0.5 rounded font-mono">my_trips.geojson</code> 上傳到你的 GitHub 儲存庫根目錄，未來只要在程式碼呼叫 <code class="bg-white/70 dark:bg-slate-800 px-1.5 py-0.5 rounded font-mono">fetch('./my_trips.geojson')</code> 即可自動載入。</li>
+                    </ol>
+                </div>
+
+                <!-- 左側搜尋側邊欄 + 右側 Leaflet 全幅地圖 -->
+                <div class="flex flex-col-reverse lg:flex-row gap-4 h-auto lg:h-[calc(100vh-210px)] lg:min-h-[540px]">
+                    <!-- 左側列表面板 -->
+                    <aside class="w-full lg:w-[340px] xl:w-[370px] shrink-0 bg-white dark:bg-darkbg-card rounded-3xl border border-sand-200 dark:border-darkbg-border shadow-sm flex flex-col overflow-hidden max-h-[420px] lg:max-h-full">
+                        <div class="p-4 border-b border-sand-100 dark:border-darkbg-border">
+                            <div class="relative">
+                                <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                                <input id="map-search" type="text" placeholder="搜尋地點或國家（例如：沖繩、京都）..."
+                                       class="w-full pl-9 pr-3 py-2.5 rounded-full text-xs sm:text-sm bg-sand-50 dark:bg-darkbg border border-sand-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-ocean-500/40">
+                            </div>
+                            <div class="mt-2.5 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 px-1">
+                                <span id="map-count-label">共 8 個足跡地點</span>
+                                <button onclick="resetMapView()" class="text-ocean-600 dark:text-sky-400 font-bold hover:underline">全球總覽</button>
+                            </div>
+                        </div>
+
+                        <div id="map-sidebar-list" class="p-3 space-y-2 overflow-y-auto custom-scroll flex-grow"></div>
+                    </aside>
+
+                    <!-- 右側互動地圖容器（支援拖曳放 GeoJSON 檔案） -->
+                    <div id="map-drop-zone" class="flex-grow bg-white dark:bg-darkbg-card p-2 rounded-3xl border-2 border-sand-200 dark:border-darkbg-border shadow-md h-[460px] lg:h-full relative transition-colors">
+                        <div id="dedicated-map" class="rounded-2xl overflow-hidden"></div>
+
+                        <!-- 拖曳上傳提示遮罩 -->
+                        <div id="drop-overlay" class="hidden absolute inset-2 z-30 rounded-2xl bg-ocean-600/85 backdrop-blur-sm text-white flex flex-col items-center justify-center pointer-events-none">
+                            <i class="fa-solid fa-cloud-arrow-up text-5xl mb-3"></i>
+                            <div class="text-lg font-bold">放開滑鼠以載入 GeoJSON 圖層</div>
+                            <div class="text-xs opacity-90 mt-1">支援 QGIS 匯出之 Point / LineString / Polygon</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================================= -->
+        <!-- ==================== 分頁 3：最近旅行規劃 (#plan - 沖繩獨旅) ============ -->
+        <!-- ========================================================================= -->
+        <section id="view-plan" class="page-view">
+            <!-- 沖繩獨旅 Header Banner -->
+            <div class="relative bg-gradient-to-br from-ocean-900 via-ocean-600 to-cyan-500 text-white overflow-hidden shadow-lg">
+                <!-- 海浪裝飾背景 -->
+                <div class="absolute inset-0 opacity-10 pointer-events-none">
+                    <svg class="absolute bottom-0 w-full h-40 sm:h-52" viewBox="0 0 1440 320" preserveAspectRatio="none">
+                        <path fill="#ffffff" d="M0,192L48,197.3C96,203,192,213,288,229.3C384,245,480,267,576,250.7C672,235,768,181,864,181.3C960,181,1056,235,1152,234.7C1248,235,1344,181,1392,154.7L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path>
+                    </svg>
+                </div>
+
+                <div class="relative max-w-5xl mx-auto px-4 sm:px-6 pt-10 pb-14 sm:pt-14 sm:pb-20">
+                    <!-- 標題與日期標籤 -->
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-7">
+                        <div>
+                            <span class="text-xs font-bold tracking-[0.2em] uppercase text-ocean-100 block mb-1">Latest Trip Plan</span>
+                            <h1 class="text-3xl sm:text-5xl font-black tracking-tight drop-shadow-sm">
+                                沖繩獨旅
+                            </h1>
+                        </div>
+                        <span class="inline-flex items-center w-fit bg-white/20 backdrop-blur-md border border-white/30 px-4 py-1.5 rounded-full text-sm sm:text-base font-bold tracking-wide">
+                            1/20 – 1/23
+                        </span>
+                    </div>
+
+                    <!-- 置頂登機證風格航班資訊卡片 -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 mb-4">
+                        <!-- 去程 IT230 -->
+                        <div class="bg-white dark:bg-darkbg-card text-slate-800 dark:text-slate-100 rounded-3xl shadow-xl overflow-hidden border border-white/60 dark:border-slate-700">
+                            <div class="bg-gradient-to-r from-amber-500 to-coral-500 text-white px-5 py-2.5 flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[11px] font-bold bg-white/25 px-2.5 py-0.5 rounded-full">去程</span>
+                                    <span class="text-sm font-bold">台灣虎航 IT230</span>
+                                </div>
+                                <span class="text-xs font-medium opacity-95">1/20 (週三)</span>
+                            </div>
+                            <div class="p-5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div>
+                                        <div class="text-xs text-slate-400 font-medium">桃園 T1</div>
+                                        <div class="text-2xl sm:text-3xl font-black text-ocean-900 dark:text-sky-300 tracking-tight">TPE</div>
+                                        <div class="text-lg font-bold text-slate-800 dark:text-white mt-0.5">06:35</div>
+                                        <div class="text-[10px] text-slate-400">UTC+8</div>
+                                    </div>
+
+                                    <div class="flex-1 flex flex-col items-center px-2">
+                                        <span class="text-[11px] font-bold text-coral-600 dark:text-coral-400 bg-coral-50 dark:bg-coral-600/20 px-2.5 py-0.5 rounded-full border border-coral-100 dark:border-coral-500/30 mb-1.5">IT230</span>
+                                        <div class="w-full flex items-center gap-1.5">
+                                            <div class="w-2 h-2 rounded-full bg-ocean-500"></div>
+                                            <div class="flex-1 border-t-2 border-dashed border-slate-300 dark:border-slate-600"></div>
+                                            <span class="text-ocean-600 dark:text-sky-400 text-sm">✈</span>
+                                            <div class="flex-1 border-t-2 border-dashed border-slate-300 dark:border-slate-600"></div>
+                                            <div class="w-2 h-2 rounded-full bg-coral-500"></div>
+                                        </div>
+                                        <span class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">約 1 小時 20 分</span>
+                                    </div>
+
+                                    <div class="text-right">
+                                        <div class="text-xs text-slate-400 font-medium">那霸國際線</div>
+                                        <div class="text-2xl sm:text-3xl font-black text-ocean-900 dark:text-sky-300 tracking-tight">OKA</div>
+                                        <div class="text-lg font-bold text-slate-800 dark:text-white mt-0.5">08:55</div>
+                                        <div class="text-[10px] text-slate-400">UTC+9</div>
+                                    </div>
+                                </div>
+                                <div class="border-t border-dashed border-slate-200 dark:border-slate-700 mt-4 pt-2.5 text-[11px] text-slate-500 dark:text-slate-400">
+                                    建議最晚 <strong class="text-slate-700 dark:text-slate-200">04:35</strong> 抵達桃園第一航廈辦理報到（05:50 關櫃）。
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 續程/回程 MM486 -->
+                        <div class="bg-white dark:bg-darkbg-card text-slate-800 dark:text-slate-100 rounded-3xl shadow-xl overflow-hidden border border-white/60 dark:border-slate-700">
+                            <div class="bg-gradient-to-r from-ocean-800 to-ocean-600 text-white px-5 py-2.5 flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[11px] font-bold bg-white/25 px-2.5 py-0.5 rounded-full">續程/回程</span>
+                                    <span class="text-sm font-bold">樂桃航空 MM486</span>
+                                </div>
+                                <span class="text-xs font-medium opacity-95">1/23 (週六)</span>
+                            </div>
+                            <div class="p-5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div>
+                                        <div class="text-xs text-slate-400 font-medium">那霸國內線</div>
+                                        <div class="text-2xl sm:text-3xl font-black text-ocean-900 dark:text-sky-300 tracking-tight">OKA</div>
+                                        <div class="text-lg font-bold text-slate-800 dark:text-white mt-0.5">12:35</div>
+                                        <div class="text-[10px] text-slate-400">UTC+9</div>
+                                    </div>
+
+                                    <div class="flex-1 flex flex-col items-center px-2">
+                                        <span class="text-[11px] font-bold text-ocean-700 dark:text-sky-300 bg-ocean-50 dark:bg-ocean-900/50 px-2.5 py-0.5 rounded-full border border-ocean-100 dark:border-ocean-800 mb-1.5">MM486</span>
+                                        <div class="w-full flex items-center gap-1.5">
+                                            <div class="w-2 h-2 rounded-full bg-ocean-500"></div>
+                                            <div class="flex-1 border-t-2 border-dashed border-slate-300 dark:border-slate-600"></div>
+                                            <span class="text-ocean-600 dark:text-sky-400 text-sm">✈</span>
+                                            <div class="flex-1 border-t-2 border-dashed border-slate-300 dark:border-slate-600"></div>
+                                            <div class="w-2 h-2 rounded-full bg-coral-500"></div>
+                                        </div>
+                                        <span class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">約 1 小時 55 分</span>
+                                    </div>
+
+                                    <div class="text-right">
+                                        <div class="text-xs text-slate-400 font-medium">名古屋中部</div>
+                                        <div class="text-2xl sm:text-3xl font-black text-ocean-900 dark:text-sky-300 tracking-tight">NGO</div>
+                                        <div class="text-lg font-bold text-slate-800 dark:text-white mt-0.5">14:30</div>
+                                        <div class="text-[10px] text-slate-400">UTC+9</div>
+                                    </div>
+                                </div>
+                                <div class="border-t border-dashed border-slate-200 dark:border-slate-700 mt-4 pt-2.5 text-[11px] text-slate-500 dark:text-slate-400">
+                                    建議起飛前 <strong class="text-slate-700 dark:text-slate-200">60–90 分鐘</strong> 抵達那霸機場國內線航廈報到。
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 住宿資訊徽章 -->
+                    <div class="bg-white/15 backdrop-blur-md border border-white/25 rounded-2xl px-4 sm:px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="flex items-center gap-3">
+                            <span class="text-xl bg-white/20 w-9 h-9 rounded-xl flex items-center justify-center shrink-0">🏨</span>
+                            <div>
+                                <div class="text-[11px] text-ocean-100">連住 3 晚住宿</div>
+                                <div class="text-sm sm:text-base font-bold text-white">Grand Cabin Hotel Naha Oroku</div>
+                            </div>
+                        </div>
+                        <span class="text-xs bg-white/20 px-3 py-1 rounded-full text-white font-medium w-fit">
+                            小祿站・近那霸機場
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 沖繩獨旅內容區 -->
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 -mt-6 pb-16 relative z-10 space-y-6">
+
+                <!-- 交通策略與成本分析卡片 -->
+                <div class="bg-white dark:bg-darkbg-card rounded-3xl p-5 sm:p-7 shadow-md border border-sand-200 dark:border-darkbg-border">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-xl bg-coral-100 dark:bg-coral-600/20 text-coral-600 dark:text-coral-400 flex items-center justify-center text-base">💡</span>
+                            最佳交通策略與成本分析
+                        </h2>
+                        <span class="inline-flex items-center w-fit bg-ocean-600 text-white text-xs font-bold px-3.5 py-1.5 rounded-full shadow-sm">
+                            推薦：只需租 2 天（1/21–1/22）
+                        </span>
+                    </div>
+
+                    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-5">
+                        不需要全程租 4 天車！<strong>Day 1（市區與瀨長島）與 Day 4（去機場）</strong>靠單軌電車＋接駁車最省錢方便；將最遠的北中南景點集中在 <strong>Day 2–3（1/21–1/22）租車 2 天</strong>，既能跑完 10 個必去景點，又能省下一半的租車費與停車費。
+                    </p>
+
+                    <!-- 手機版可橫向滑動的比較表格 -->
+                    <div class="overflow-x-auto -mx-2 px-2 pb-1">
+                        <div class="flex items-center justify-between mb-2.5 px-1">
+                            <h3 class="text-sm sm:text-base font-bold text-slate-800 dark:text-white">租輕型汽車 (K-Car) vs 租機車 (125cc) 兩天比較表 (1/21–1/22)</h3>
+                            <span class="text-[11px] text-slate-400 sm:hidden">← 可左右滑動 →</span>
+                        </div>
+                        <table class="w-full min-w-[640px] text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-sand-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs tracking-wider">
+                                    <th class="p-3.5 rounded-tl-xl font-bold w-32">比較項目</th>
+                                    <th class="p-3.5 font-bold text-ocean-900 dark:text-sky-300 bg-ocean-50/80 dark:bg-ocean-900/40">
+                                        🚗 租輕型汽車（K-Car）
+                                    </th>
+                                    <th class="p-3.5 rounded-tr-xl font-bold text-slate-800 dark:text-slate-100">
+                                        🛵 租機車（125cc 速克達）
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-sand-200 dark:divide-slate-700">
+                                <tr class="bg-white dark:bg-darkbg-card">
+                                    <td class="p-3.5 font-bold text-slate-700 dark:text-slate-300 bg-sand-50/60 dark:bg-slate-800/50">所需駕照</td>
+                                    <td class="p-3.5 bg-ocean-50/40 dark:bg-ocean-900/20 text-slate-700 dark:text-slate-200">台灣<strong>普通小型車駕照</strong>＋日文譯本</td>
+                                    <td class="p-3.5 text-slate-700 dark:text-slate-300">台灣<strong>普通重型機車駕照</strong>＋日文譯本（已具備）</td>
+                                </tr>
+                                <tr class="bg-white dark:bg-darkbg-card">
+                                    <td class="p-3.5 font-bold text-slate-700 dark:text-slate-300 bg-sand-50/60 dark:bg-slate-800/50">2 天總成本估計</td>
+                                    <td class="p-3.5 bg-ocean-50/40 dark:bg-ocean-900/20 text-ocean-900 dark:text-sky-300">
+                                        <strong>約 ¥12,000–¥15,000</strong>
+                                        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">租車約 ¥8,000–10,000＋油資/過路費/停車約 ¥4,000–5,000</div>
+                                    </td>
+                                    <td class="p-3.5 text-slate-800 dark:text-slate-200">
+                                        <strong>約 ¥7,500–¥9,500</strong>
+                                        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">租車約 ¥6,000–8,000＋油資約 ¥1,500</div>
+                                    </td>
+                                </tr>
+                                <tr class="bg-white dark:bg-darkbg-card">
+                                    <td class="p-3.5 font-bold text-slate-700 dark:text-slate-300 bg-sand-50/60 dark:bg-slate-800/50">1 月天氣適應度</td>
+                                    <td class="p-3.5 bg-ocean-50/40 dark:bg-ocean-900/20 text-slate-700 dark:text-slate-200"><strong>極佳</strong>（有暖氣、遮風避雨）</td>
+                                    <td class="p-3.5 text-slate-700 dark:text-slate-300"><strong>較辛苦</strong>（1 月海邊約 15–20°C 且海風強，需全套防風雨衣）</td>
+                                </tr>
+                                <tr class="bg-white dark:bg-darkbg-card">
+                                    <td class="p-3.5 font-bold text-slate-700 dark:text-slate-300 bg-sand-50/60 dark:bg-slate-800/50">高速公路通行</td>
+                                    <td class="p-3.5 bg-ocean-50/40 dark:bg-ocean-900/20 text-slate-700 dark:text-slate-200"><strong>可以走</strong>（那霸→許田 IC 直達古宇利島，省約 40 分鐘）</td>
+                                    <td class="p-3.5 text-slate-700 dark:text-slate-300"><strong>125cc 不能上高速公路</strong>（只能走國道 58 號平面道路，耗時較長）</td>
+                                </tr>
+                                <tr class="bg-white dark:bg-darkbg-card">
+                                    <td class="p-3.5 font-bold text-slate-700 dark:text-slate-300 bg-sand-50/60 dark:bg-slate-800/50">古宇利島長途體力</td>
+                                    <td class="p-3.5 bg-ocean-50/40 dark:bg-ocean-900/20 text-slate-700 dark:text-slate-200">輕鬆，可放戰利品與水</td>
+                                    <td class="p-3.5 text-slate-700 dark:text-slate-300">來回近 180 公里，吹風與騎平面道路較累</td>
+                                </tr>
+                                <tr class="bg-white dark:bg-darkbg-card">
+                                    <td class="p-3.5 font-bold text-slate-700 dark:text-slate-300 bg-sand-50/60 dark:bg-slate-800/50">停車與靈活性</td>
+                                    <td class="p-3.5 bg-ocean-50/40 dark:bg-ocean-900/20 text-slate-700 dark:text-slate-200">郊區景點多有免費停車場；市區較貴</td>
+                                    <td class="p-3.5 text-slate-700 dark:text-slate-300">停車免費且隨停隨走，鑽小路靈活</td>
+                                </tr>
+                                <tr class="bg-white dark:bg-darkbg-card">
+                                    <td class="p-3.5 font-bold text-slate-700 dark:text-slate-300 bg-sand-50/60 dark:bg-slate-800/50 rounded-bl-xl">心理壓力（右駕）</td>
+                                    <td class="p-3.5 bg-ocean-50/40 dark:bg-ocean-900/20 text-slate-700 dark:text-slate-200">需適應右駕、靠左行駛與方向燈，沖繩車速不快好上手</td>
+                                    <td class="p-3.5 text-slate-700 dark:text-slate-300 rounded-br-xl">操作與台灣相同，注意靠左行駛與路口標誌</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- 精簡選擇建議卡片 -->
+                    <div class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div class="bg-ocean-50 dark:bg-ocean-900/30 border border-ocean-200 dark:border-ocean-800 rounded-2xl p-4">
+                            <div class="text-sm font-bold text-ocean-900 dark:text-sky-300 flex items-center gap-1.5 mb-1.5">
+                                <span>🚗</span> 有汽車駕照：強烈推薦租 K-Car
+                            </div>
+                            <p class="text-xs sm:text-sm text-ocean-800 dark:text-sky-200/90 leading-relaxed">
+                                建議租 <strong>1/21–1/22 兩天即可</strong>。能走高速公路且有暖氣遮風，Day 2 跑古宇利島、萬座毛、殘波岬、美國村會輕鬆許多。
+                            </p>
+                        </div>
+                        <div class="bg-coral-50 dark:bg-coral-600/15 border border-coral-100 dark:border-coral-500/30 rounded-2xl p-4">
+                            <div class="text-sm font-bold text-coral-600 dark:text-coral-400 flex items-center gap-1.5 mb-1.5">
+                                <span>🛵</span> 只騎 125cc 機車：行前 3 大提醒
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                                做好<strong>保暖裝備</strong>（防風外套/手套/雨衣）、Day 2 提早於 <strong>08:00 前出發</strong>走平面道路，並多利用<strong>道之驛許田</strong>休息。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 互動式每日行程分頁 Tabs -->
+                <div>
+                    <div class="bg-white dark:bg-darkbg-card rounded-2xl shadow-sm p-1.5 mb-5 border border-sand-200 dark:border-darkbg-border overflow-x-auto no-scrollbar">
+                        <nav class="flex gap-1.5 min-w-max sm:min-w-0" aria-label="行程分頁">
+                            <button onclick="switchDayTab('day1')" id="tab-day1" class="day-tab-btn flex-1 px-4 py-3 rounded-xl text-sm font-bold transition-all bg-ocean-600 text-white shadow-sm">
+                                Day 1 (1/20)
+                            </button>
+                            <button onclick="switchDayTab('day2')" id="tab-day2" class="day-tab-btn flex-1 px-4 py-3 rounded-xl text-sm font-bold transition-all text-slate-600 dark:text-slate-300 hover:bg-ocean-50 dark:hover:bg-slate-800 hover:text-ocean-700">
+                                Day 2 (1/21)
+                            </button>
+                            <button onclick="switchDayTab('day3')" id="tab-day3" class="day-tab-btn flex-1 px-4 py-3 rounded-xl text-sm font-bold transition-all text-slate-600 dark:text-slate-300 hover:bg-ocean-50 dark:hover:bg-slate-800 hover:text-ocean-700">
+                                Day 3 (1/22)
+                            </button>
+                            <button onclick="switchDayTab('day4')" id="tab-day4" class="day-tab-btn flex-1 px-4 py-3 rounded-xl text-sm font-bold transition-all text-slate-600 dark:text-slate-300 hover:bg-ocean-50 dark:hover:bg-slate-800 hover:text-ocean-700">
+                                Day 4 (1/23)
+                            </button>
+                        </nav>
+                    </div>
+
+                    <!-- Day 1 -->
+                    <div id="content-day1" class="day-tab-panel fade-in bg-white dark:bg-darkbg-card rounded-3xl p-5 sm:p-8 shadow-sm border border-sand-200 dark:border-darkbg-border">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 border-b border-sand-100 dark:border-slate-700 mb-6">
+                            <div>
+                                <span class="text-xs font-bold tracking-wider text-ocean-600 dark:text-sky-400">DAY 1 ・ 1/20 (週三)</span>
+                                <h3 class="text-xl sm:text-2xl font-bold text-slate-800 dark:text-white mt-1">市區經典與瀨長島夕陽</h3>
+                            </div>
+                            <span class="inline-flex items-center gap-1.5 text-xs font-bold bg-ocean-50 dark:bg-ocean-900/40 text-ocean-700 dark:text-sky-300 border border-ocean-100 dark:border-ocean-800 px-3.5 py-1.5 rounded-full w-fit">
+                                🚝 免租車・單軌 ＋ 巴士
+                            </span>
+                        </div>
+
+                        <div class="space-y-0">
+                            <div class="timeline-item relative flex gap-3 sm:gap-5 pb-7">
+                                <div class="timeline-line absolute left-[3.5rem] sm:left-[4.75rem] top-6 bottom-0 w-0.5 bg-ocean-100 dark:bg-slate-700"></div>
+                                <div class="w-14 sm:w-18 shrink-0 text-right pt-0.5">
+                                    <span class="text-sm font-bold text-ocean-700 dark:text-sky-400">08:55</span>
+                                </div>
+                                <div class="relative z-10 w-3 h-3 mt-2 rounded-full bg-coral-500 ring-4 ring-coral-100 dark:ring-coral-600/30 shrink-0"></div>
+                                <div class="flex-1 bg-sand-50 dark:bg-slate-800/70 rounded-2xl p-4 border border-sand-100 dark:border-slate-700">
+                                    <h4 class="font-bold text-slate-800 dark:text-white">抵達那霸 → 小祿飯店寄放行李</h4>
+                                    <p class="text-sm text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">IT230 抵達那霸機場，搭單軌電車至小祿站，先到 <strong>Grand Cabin Hotel Naha Oroku</strong> 寄放行李。</p>
+                                </div>
+                            </div>
+
+                            <div class="timeline-item relative flex gap-3 sm:gap-5 pb-7">
+                                <div class="timeline-line absolute left-[3.5rem] sm:left-[4.75rem] top-6 bottom-0 w-0.5 bg-ocean-100 dark:bg-slate-700"></div>
+                                <div class="w-14 sm:w-18 shrink-0 text-right pt-0.5">
+                                    <span class="text-sm font-bold text-ocean-700 dark:text-sky-400">11:00</span>
+                                </div>
+                                <div class="relative z-10 w-3 h-3 mt-2 rounded-full bg-ocean-500 ring-4 ring-ocean-100 dark:ring-ocean-900/60 shrink-0"></div>
+                                <div class="flex-1 bg-sand-50 dark:bg-slate-800/70 rounded-2xl p-4 border border-sand-100 dark:border-slate-700">
+                                    <h4 class="font-bold text-slate-800 dark:text-white">⛩️ 波上宮</h4>
+                                    <p class="text-sm text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">搭單軌至「縣廳前站」步行前往懸崖上的神社，祈求獨旅平安並收集御朱印。</p>
+                                </div>
+                            </div>
+
+                            <div class="timeline-item relative flex gap-3 sm:gap-5 pb-7">
+                                <div class="timeline-line absolute left-[3.5rem] sm:left-[4.75rem] top-6 bottom-0 w-0.5 bg-ocean-100 dark:bg-slate-700"></div>
+                                <div class="w-14 sm:w-18 shrink-0 text-right pt-0.5">
+                                    <span class="text-sm font-bold text-ocean-700 dark:text-sky-400">12:45</span>
+                                </div>
+                                <div class="relative z-10 w-3 h-3 mt-2 rounded-full bg-ocean-500 ring-4 ring-ocean-100 dark:ring-ocean-900/60 shrink-0"></div>
+                                <div class="flex-1 bg-sand-50 dark:bg-slate-800/70 rounded-2xl p-4 border border-sand-100 dark:border-slate-700">
+                                    <h4 class="font-bold text-slate-800 dark:text-white">🍣 泊いゆまち（泊港漁市場）</h4>
+                                    <p class="text-sm text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">中午前後抵達吃新鮮生魚片與海鮮丼當午餐（下午攤位會陸續收攤，建議早點來）。</p>
+                                </div>
+                            </div>
+
+                            <div class="timeline-item relative flex gap-3 sm:gap-5 pb-7">
+                                <div class="timeline-line absolute left-[3.5rem] sm:left-[4.75rem] top-6 bottom-0 w-0.5 bg-ocean-100 dark:bg-slate-700"></div>
+                                <div class="w-14 sm:w-18 shrink-0 text-right pt-0.5">
+                                    <span class="text-sm font-bold text-ocean-700 dark:text-sky-400">15:00</span>
+                                </div>
+                                <div class="relative z-10 w-3 h-3 mt-2 rounded-full bg-coral-500 ring-4 ring-coral-100 dark:ring-coral-600/30 shrink-0"></div>
+                                <div class="flex-1 bg-sand-50 dark:bg-slate-800/70 rounded-2xl p-4 border border-sand-100 dark:border-slate-700">
+                                    <h4 class="font-bold text-slate-800 dark:text-white">✈️ 瀨長島（Umikaji Terrace）</h4>
+                                    <p class="text-sm text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">從赤嶺站搭 TK02 直達接駁車前往，純白地中海露台看飛機起降、喝下午茶等夕陽。</p>
+                                </div>
+                            </div>
+
+                            <div class="timeline-item relative flex gap-3 sm:gap-5 pb-1">
+                                <div class="timeline-line absolute left-[3.5rem] sm:left-[4.75rem] top-6 bottom-0 w-0.5 bg-ocean-100 dark:bg-slate-700"></div>
+                                <div class="w-14 sm:w-18 shrink-0 text-right pt-0.5">
+                                    <span class="text-sm font-bold text-ocean-700 dark:text-sky-400">17:30</span>
+                                </div>
+                                <div class="relative z-10 w-3 h-3 mt-2 rounded-full bg-ocean-500 ring-4 ring-ocean-100 dark:ring-ocean-900/60 shrink-0"></div>
+                                <div class="flex-1 bg-sand-50 dark:bg-slate-800/70 rounded-2xl p-4 border border-sand-100 dark:border-slate-700">
+                                    <h4 class="font-bold text-slate-800 dark:text-white">🛍️ 國際通</h4>
+                                    <p class="text-sm text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">享用沖繩料理或拉麵晚餐、採買伴手禮，結束後搭單軌電車返回小祿飯店休息。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Day 2 -->
+                    <div id="content-day2" class="day-tab-panel hidden fade-in bg-white dark:bg-darkbg-card rounded-3xl p-5 sm:p-8 shadow-sm border border-sand-200 dark:border-darkbg-border">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 border-b border-sand-100 dark:border-slate-700 mb-6">
+                            <div>
+                                <span class="text-xs font-bold tracking-wider text-coral-600 dark:text-coral-400">DAY 2 ・ 1/21 (週四)</span>
+                                <h3 class="text-xl sm:text-2xl font-bold text-slate-800 dark:text-white mt-1">北部古宇利島與西海岸絕景</h3>
+                            </div>
+                            <span class="inline-flex items-center gap-1.5 text-xs font-bold bg-coral-50 dark:bg-coral-600/20 text-coral-600 dark:text-coral-400 border border-coral-100 dark:border-coral-500/30 px-3.5 py-1.5 rounded-full w-fit">
+                                🚗 租車 Day 1・早出晚歸
+                            </span>
+                        </div>
+
+                        <div class="space-y-0">
+                            <div class="timeline-item relative flex gap-3 sm:gap-5 pb-7">
+                                <div class="timeline-line absolute left-[3.5rem] sm:left-[4.75rem] top-6 bottom-0 w-0.5 bg-ocean-100 dark:bg-slate-700"></div>
+                                <div class="w-14 sm:w-18 shrink-0 text-right pt-0.5">
+                                    <span class="text-sm font-bold text-ocean-700 dark:text-sky-400">08:30</span>
+                                </div>
+                                <div class="relative z-10 w-3 h-3 mt-2 rounded-full bg-coral-500 ring-4 ring-coral-100 dark:ring-coral-600/30 shrink-0"></div>
+                                <div class="flex-1 bg-sand-50 dark:bg-slate-800/70 rounded-2xl p-4 border border-sand-100 dark:border-slate-700">
+                                    <h4 class="font-bold text-slate-800 dark:text-white">取車出發 → 🌊 古宇利島（古宇利大橋）</h4>
+                                    <p class="text-sm text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">走高速公路直奔最北邊（約 1.5–2 小時），開上壯觀的跨海大橋欣賞湛藍大海，順道在島上吃午餐。</p>
+                                </div>
+                            </div>
+
+                            <div class="timeline-item relative flex gap-3 sm:gap-5 pb-7">
+                                <div class="timeline-line absolute left-[3.5rem] sm:left-[4.75rem] top-6 bottom-0 w-0.5 bg-ocean-100 dark:bg-slate-700"></div>
+                                <div class="w-14 sm:w-18 shrink-0 text-right pt-0.5">
+                                    <span class="text-sm font-bold text-ocean-700 dark:text-sky-400">12:30</span>
+                                </div>
+                                <div class="relative z-10 w-3 h-3 mt-2 rounded-full bg-ocean-500 ring-4 ring-ocean-100 dark:ring-ocean-900/60 shrink-0"></div>
+                                <div class="flex-1 bg-sand-50 dark:bg-slate-800/70 rounded-2xl p-4 border border-sand-100 dark:border-slate-700">
+                                    <h4 class="font-bold text-slate-800 dark:text-white">🐘 萬座毛</h4>
+                                    <p class="text-sm text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">南下恩納村欣賞知名的象鼻珊瑚礁斷崖，沿著步道散步拍照（停留約 45 分鐘）。</p>
+                                </div>
+                            </div>
+
+                            <div class="timeline-item relative flex gap-3 sm:gap-5 pb-7">
+                                <div class="timeline-line absolute left-[3.5rem] sm:left-[4.75rem] top-6 bottom-0 w-0.5 bg-ocean-100 dark:bg-slate-700"></div>
+                                <div class="w-14 sm:w-18 shrink-0 text-right pt-0.5">
+                                    <span class="text-sm font-bold text-ocean-700 dark:text-sky-400">14:30</span>
+                                </div>
+                                <div class="relative z-10 w-3 h-3 mt-2 rounded-full bg-ocean-500 ring-4 ring-ocean-100 dark:ring-ocean-900/60 shrink-0"></div>
+                                <div class="flex-1 bg-sand-50 dark:bg-slate-800/70 rounded-2xl p-4 border border-sand-100 dark:border-slate-700">
+                                    <h4 class="font-bold text-slate-800 dark:text-white">🗼 殘波岬 & 燈塔</h4>
+                                    <p class="text-sm text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">燈塔開放至 16:30，請務必提早抵達。白色燈塔搭配絕美斷崖海景非常壯觀。</p>
+                                </div>
+                            </div>
+
+                            <div class="timeline-item relative flex gap-3 sm:gap-5 pb-1">
+                                <div class="timeline-line absolute left-[3.5rem] sm:left-[4.75rem] top-6 bottom-0 w-0.5 bg-ocean-100 dark:bg-slate-700"></div>
+                                <div class="w-14 sm:w-18 shrink-0 text-right pt-0.5">
+                                    <span class="text-sm font-bold text-ocean-700 dark:text-sky-400">16:30</span>
+                                </div>
+                                <div class="relative z-10 w-3 h-3 mt-2 rounded-full bg-coral-500 ring-4 ring-coral-100 dark:ring-coral-600/30 shrink-0"></div>
+                                <div class="flex-1 bg-sand-50 dark:bg-slate-800/70 rounded-2xl p-4 border border-sand-100 dark:border-slate-700">
+                                    <h4 class="font-bold text-slate-800 dark:text-white">🎡 美國村</h4>
+                                    <p class="text-sm text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">剛好趕上北谷町海邊夕陽！在美式懷舊商圈逛街、吃漢堡或塔可飯晚餐，晚上返回小祿住宿。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Day 3 -->
+                    <div id="content-day3" class="day-tab-panel hidden fade-in bg-white dark:bg-darkbg-card rounded-3xl p-5 sm:p-8 shadow-sm border border-sand-200 dark:border-darkbg-border">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 border-b border-sand-100 dark:border-slate-700 mb-6">
+                            <div>
+                                <span class="text-xs font-bold tracking-wider text-ocean-600 dark:text-sky-400">DAY 3 ・ 1/22 (週五)</span>
+                                <h3 class="text-xl sm:text-2xl font-bold text-slate-800 dark:text-white mt-1">南部自然奇觀與還車</h3>
+                            </div>
+                            <span class="inline-flex items-center gap-1.5 text-xs font-bold bg-coral-50 dark:bg-coral-600/20 text-coral-600 dark:text-coral-400 border border-coral-100 dark:border-coral-500/30 px-3.5 py-1.5 rounded-full w-fit">
+                                🚗 租車 Day 2・18:00 前還車
+                            </span>
+                        </div>
+
+                        <div class="space-y-0">
+                            <div class="timeline-item relative flex gap-3 sm:gap-5 pb-7">
+                                <div class="timeline-line absolute left-[3.5rem] sm:left-[4.75rem] top-6 bottom-0 w-0.5 bg-ocean-100 dark:bg-slate-700"></div>
+                                <div class="w-14 sm:w-18 shrink-0 text-right pt-0.5">
+                                    <span class="text-sm font-bold text-ocean-700 dark:text-sky-400">09:30</span>
+                                </div>
+                                <div class="relative z-10 w-3 h-3 mt-2 rounded-full bg-ocean-500 ring-4 ring-ocean-100 dark:ring-ocean-900/60 shrink-0"></div>
+                                <div class="flex-1 bg-sand-50 dark:bg-slate-800/70 rounded-2xl p-4 border border-sand-100 dark:border-slate-700">
+                                    <h4 class="font-bold text-slate-800 dark:text-white">🦇 玉泉洞（沖繩世界）</h4>
+                                    <p class="text-sm text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">參觀壯觀的天然鐘乳石洞、欣賞琉球太鼓表演，建議預留 2–2.5 小時。</p>
+                                </div>
+                            </div>
+
+                            <div class="timeline-item relative flex gap-3 sm:gap-5 pb-7">
+                                <div class="timeline-line absolute left-[3.5rem] sm:left-[4.75rem] top-6 bottom-0 w-0.5 bg-ocean-100 dark:bg-slate-700"></div>
+                                <div class="w-14 sm:w-18 shrink-0 text-right pt-0.5">
+                                    <span class="text-sm font-bold text-ocean-700 dark:text-sky-400">12:30</span>
+                                </div>
+                                <div class="relative z-10 w-3 h-3 mt-2 rounded-full bg-ocean-500 ring-4 ring-ocean-100 dark:ring-ocean-900/60 shrink-0"></div>
+                                <div class="flex-1 bg-sand-50 dark:bg-slate-800/70 rounded-2xl p-4 border border-sand-100 dark:border-slate-700">
+                                    <h4 class="font-bold text-slate-800 dark:text-white">🌊 知念岬公園</h4>
+                                    <p class="text-sm text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">沿著南部海岸線開約 25 分鐘，擁有 270 度無敵海景視野，附近可順便吃午餐休息。</p>
+                                </div>
+                            </div>
+
+                            <div class="timeline-item relative flex gap-3 sm:gap-5 pb-1">
+                                <div class="timeline-line absolute left-[3.5rem] sm:left-[4.75rem] top-6 bottom-0 w-0.5 bg-ocean-100 dark:bg-slate-700"></div>
+                                <div class="w-14 sm:w-18 shrink-0 text-right pt-0.5">
+                                    <span class="text-sm font-bold text-coral-600 dark:text-coral-400">17:30</span>
+                                </div>
+                                <div class="relative z-10 w-3 h-3 mt-2 rounded-full bg-coral-500 ring-4 ring-coral-100 dark:ring-coral-600/30 shrink-0"></div>
+                                <div class="flex-1 bg-sand-50 dark:bg-slate-800/70 rounded-2xl p-4 border border-sand-100 dark:border-slate-700">
+                                    <h4 class="font-bold text-slate-800 dark:text-white">⛽ 加滿油 → 18:00 前完成還車</h4>
+                                    <p class="text-sm text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">返回那霸小祿地區歸還車輛，晚上自由活動、補買伴手禮並整理行李。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Day 4 -->
+                    <div id="content-day4" class="day-tab-panel hidden fade-in bg-white dark:bg-darkbg-card rounded-3xl p-5 sm:p-8 shadow-sm border border-sand-200 dark:border-darkbg-border">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 border-b border-sand-100 dark:border-slate-700 mb-6">
+                            <div>
+                                <span class="text-xs font-bold tracking-wider text-coral-600 dark:text-coral-400">DAY 4 ・ 1/23 (週六)</span>
+                                <h3 class="text-xl sm:text-2xl font-bold text-slate-800 dark:text-white mt-1">退房 → 那霸機場飛名古屋</h3>
+                            </div>
+                            <span class="inline-flex items-center gap-1.5 text-xs font-bold bg-ocean-50 dark:bg-ocean-900/40 text-ocean-700 dark:text-sky-300 border border-ocean-100 dark:border-ocean-800 px-3.5 py-1.5 rounded-full w-fit">
+                                🚝 免租車・單軌去機場
+                            </span>
+                        </div>
+
+                        <div class="space-y-0">
+                            <div class="timeline-item relative flex gap-3 sm:gap-5 pb-7">
+                                <div class="timeline-line absolute left-[3.5rem] sm:left-[4.75rem] top-6 bottom-0 w-0.5 bg-ocean-100 dark:bg-slate-700"></div>
+                                <div class="w-14 sm:w-18 shrink-0 text-right pt-0.5">
+                                    <span class="text-sm font-bold text-ocean-700 dark:text-sky-400">09:30</span>
+                                </div>
+                                <div class="relative z-10 w-3 h-3 mt-2 rounded-full bg-ocean-500 ring-4 ring-ocean-100 dark:ring-ocean-900/60 shrink-0"></div>
+                                <div class="flex-1 bg-sand-50 dark:bg-slate-800/70 rounded-2xl p-4 border border-sand-100 dark:border-slate-700">
+                                    <h4 class="font-bold text-slate-800 dark:text-white">飯店退房 → 單軌電車直達機場</h4>
+                                    <p class="text-sm text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">從小祿站搭單軌電車至那霸機場國內線航廈（車程僅約 10–15 分鐘）。</p>
+                                </div>
+                            </div>
+
+                            <div class="timeline-item relative flex gap-3 sm:gap-5 pb-1">
+                                <div class="timeline-line absolute left-[3.5rem] sm:left-[4.75rem] top-6 bottom-0 w-0.5 bg-ocean-100 dark:bg-slate-700"></div>
+                                <div class="w-14 sm:w-18 shrink-0 text-right pt-0.5">
+                                    <span class="text-sm font-bold text-coral-600 dark:text-coral-400">10:30</span>
+                                </div>
+                                <div class="relative z-10 w-3 h-3 mt-2 rounded-full bg-coral-500 ring-4 ring-coral-100 dark:ring-coral-600/30 shrink-0"></div>
+                                <div class="flex-1 bg-sand-50 dark:bg-slate-800/70 rounded-2xl p-4 border border-sand-100 dark:border-slate-700">
+                                    <h4 class="font-bold text-slate-800 dark:text-white">✈ 辦理樂桃 MM486 報到飛往名古屋</h4>
+                                    <p class="text-sm text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">託運行李後逛逛國內線航廈買豬肉蛋飯糰，<strong>12:35</strong> 起飛，預計 <strong>14:30</strong> 抵達名古屋中部國際機場 (NGO)。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 出發前準備清單（localStorage: okinawa_solo_checklist_v4） -->
+                <div class="bg-white dark:bg-darkbg-card rounded-3xl p-5 sm:p-7 shadow-sm border border-sand-200 dark:border-darkbg-border">
+                    <div class="flex items-center justify-between mb-2">
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-xl bg-ocean-100 dark:bg-ocean-900/50 text-ocean-700 dark:text-sky-300 flex items-center justify-center text-base">✅</span>
+                            出發前準備清單
+                        </h2>
+                        <span id="checklist-progress" class="text-xs font-bold bg-ocean-50 dark:bg-ocean-900/40 text-ocean-700 dark:text-sky-300 px-3 py-1 rounded-full">0 / 11 (0%)</span>
+                    </div>
+
+                    <!-- 進度條 -->
+                    <div class="w-full h-2.5 bg-sand-100 dark:bg-slate-700 rounded-full overflow-hidden mb-3">
+                        <div id="checklist-progress-bar" class="h-full bg-gradient-to-r from-ocean-500 to-coral-400 transition-all duration-300 rounded-full" style="width: 0%;"></div>
+                    </div>
+                    <p class="text-xs text-slate-400 mb-4">點擊即可勾選，進度會自動保存在您的瀏覽器中。</p>
+
+                    <div id="checklist-container" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+                    <div class="flex justify-end mt-4">
+                        <button onclick="resetChecklist()" class="text-xs text-slate-400 hover:text-coral-500 transition py-1 px-2">
+                            ↺ 一鍵重設勾選
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="bg-sand-100 dark:bg-darkbg-card border-t border-sand-200 dark:border-darkbg-border py-7 text-center text-xs text-slate-500 dark:text-slate-400">
+        <p class="font-serif text-slate-800 dark:text-white text-sm mb-1">Ken's Trip — 探索世界，記錄足跡</p>
+        <p>&copy; 2026 kenc03. Hosted on GitHub Pages. 祝沖繩與名古屋獨旅平安順利 🌺✈</p>
+    </footer>
+
+    <!-- Toast 提示通知 -->
+    <div id="toast" class="fixed bottom-8 left-1/2 -translate-x-1/2 z-[70] hidden bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium shadow-xl items-center gap-2">
+        <i class="fa-solid fa-circle-check text-emerald-400 dark:text-ocean-600"></i>
+        <span id="toast-msg">完成</span>
+    </div>
+
+    <!-- ==================== 核心 JavaScript ==================== -->
+    <script>
+        // --- 內建去過的地點資料（精確真實經緯度） ---
+        const VISITED_PLACES = [
+            { id: 'okinawa', title: '沖繩', country: '日本', year: '2027 規劃中', coords: [26.2124, 127.6809], desc: '那霸、古宇利島、萬座毛、殘波岬、美國村、玉泉洞與知念岬 4 天獨旅。', isPlan: true },
+            { id: 'tokyo', title: '東京', country: '日本', year: '2026', coords: [35.6762, 139.6503], desc: '澀谷夜景、目黑川櫻花與明治神宮御朱印巡禮。' },
+            { id: 'kyoto', title: '京都', country: '日本', year: '2025', coords: [35.0116, 135.7681], desc: '清晨二年坂石板路、清水寺與鴨川秋日楓紅。' },
+            { id: 'tainan', title: '台南', country: '台灣', year: '2026', coords: [22.9997, 120.2270], desc: '清晨溫體牛肉湯、神農街老宅咖啡與漁光島夕陽。' },
+            { id: 'hualien', title: '花蓮', country: '台灣', year: '2023', coords: [23.9872, 121.6015], desc: '台 11 線太平洋蔚藍海岸與七星潭聽海浪。' },
+            { id: 'paris', title: '巴黎', country: '法國', year: '2025', coords: [48.8566, 2.3522], desc: '塞納河畔散步、羅浮宮與整點閃爍的艾菲爾鐵塔。' },
+            { id: 'reykjavik', title: '雷克雅維克', country: '冰島', year: '2024', coords: [64.1466, -21.9426], desc: '冰島南岸一號公路與舞動的冬季極光。' },
+            { id: 'chiangmai', title: '清邁', country: '泰國', year: '2025', coords: [18.7883, 98.9853], desc: '尼曼區獨立咖啡館、古城寺廟與泰北慢活節奏。' }
+        ];
+
+        let map = null, tileLayer = null, mapMarkers = {}, importedGeoJsonLayer = null;
+        let activePinId = null;
+
+        // --- Toast 提示 ---
+        let toastTimer;
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            t.classList.remove('hidden');
+            t.classList.add('flex', 'toast-show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                t.classList.add('hidden');
+                t.classList.remove('flex', 'toast-show');
+            }, 2600);
+        }
+
+        // --- 深淺色模式切換（持久化於 localStorage） ---
+        function initTheme() {
+            if (localStorage.getItem('kenc03_theme') === 'dark') {
+                document.documentElement.classList.add('dark');
+            }
+            document.getElementById('theme-toggle').addEventListener('click', () => {
+                document.documentElement.classList.toggle('dark');
+                const isDark = document.documentElement.classList.contains('dark');
+                localStorage.setItem('kenc03_theme', isDark ? 'dark' : 'light');
+                updateMapTileLayer(isDark);
+            });
+        }
+
+        // --- 手機版導覽選單 ---
+        function closeMobileMenu() {
+            document.getElementById('mobile-menu').classList.add('hidden');
+        }
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        });
+
+        // --- SPA Hash 路由管理 (#about / #map / #plan) ---
+        function handleRoute() {
+            const rawHash = (window.location.hash || '#about').replace('#', '');
+            const route = ['about', 'map', 'plan'].includes(rawHash) ? rawHash : 'about';
+
+            document.querySelectorAll('.page-view').forEach(v => v.classList.remove('active'));
+            document.getElementById(`view-${route}`).classList.add('active');
+
+            // 桌面版 Tab 高亮
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                const isActive = tab.dataset.route === route;
+                tab.classList.toggle('bg-white', isActive);
+                tab.classList.toggle('dark:bg-slate-800', isActive);
+                tab.classList.toggle('text-ocean-600', isActive);
+                tab.classList.toggle('dark:text-sky-400', isActive);
+                tab.classList.toggle('shadow-sm', isActive);
+            });
+
+            // 手機版 Tab 高亮
+            document.querySelectorAll('.mobile-tab').forEach(tab => {
+                const isActive = tab.dataset.route === route;
+                tab.classList.toggle('bg-ocean-50', isActive);
+                tab.classList.toggle('dark:bg-ocean-900/40', isActive);
+                tab.classList.toggle('text-ocean-700', isActive);
+                tab.classList.toggle('dark:text-sky-300', isActive);
+            });
+
+            closeMobileMenu();
+            window.scrollTo({ top: 0, behavior: 'instant' });
+
+            // 切換到地圖分頁時確保 Leaflet 正確重新計算尺寸
+            if (route === 'map') {
+                if (!map) initDedicatedMap();
+                setTimeout(() => {
+                    map.invalidateSize();
+                }, 150);
+            }
+        }
+        window.addEventListener('hashchange', handleRoute);
+
+        // --- 初始化 Leaflet.js 地圖 ---
+        function initDedicatedMap() {
+            map = L.map('dedicated-map', { zoomControl: true }).setView([28, 30], 2);
+            updateMapTileLayer(document.documentElement.classList.contains('dark'));
+            renderDefaultMarkers();
+            renderMapSidebar('');
+            setupGeoJSONDragDrop();
+        }
+
+        function updateMapTileLayer(isDark) {
+            if (!map) return;
+            if (tileLayer) map.removeLayer(tileLayer);
+            const url = isDark
+                ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+                : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+            tileLayer = L.tileLayer(url, {
+                attribution: '&copy; OpenStreetMap &copy; CARTO',
+                maxZoom: 18
+            }).addTo(map);
+        }
+
+        function renderDefaultMarkers() {
+            VISITED_PLACES.forEach(place => {
+                const color = place.isPlan ? '#ff6e40' : '#0284c7';
+                const pinIcon = L.divIcon({
+                    className: 'custom-pin',
+                    html: `<div style="width:16px;height:16px;background:${color};border:3px solid #fff;border-radius:50%;box-shadow:0 3px 10px rgba(0,0,0,0.35);"></div>`,
+                    iconSize: [16, 16],
+                    iconAnchor: [8, 8]
+                });
+
+                const marker = L.marker(place.coords, { icon: pinIcon }).addTo(map);
+                marker.bindPopup(`
+                    <div class="bg-white text-slate-800 p-4">
+                        <div class="text-[11px] font-bold uppercase tracking-wider" style="color:${color}">${place.country} • ${place.year}</div>
+                        <h4 class="font-bold text-base mt-0.5 mb-1.5">${place.title}</h4>
+                        <p class="text-xs text-slate-500 leading-relaxed">${place.desc}</p>
+                        ${place.isPlan ? `<a href="#plan" class="mt-3 block text-center py-1.5 rounded-full bg-coral-500 text-white text-xs font-bold hover:opacity-90">查看沖繩行程表 →</a>` : ''}
+                    </div>
+                `);
+                marker.on('click', () => {
+                    activePinId = place.id;
+                    map.flyTo(place.coords, 6, { duration: 1.0 });
+                    highlightSidebarCard(place.id);
+                });
+                mapMarkers[place.id] = marker;
+            });
+        }
+
+        function renderMapSidebar(query) {
+            const listEl = document.getElementById('map-sidebar-list');
+            const countEl = document.getElementById('map-count-label');
+            const q = (query || '').trim().toLowerCase();
+
+            const filtered = VISITED_PLACES.filter(p =>
+                !q || p.title.toLowerCase().includes(q) || p.country.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q)
+            );
+            countEl.textContent = `顯示 ${filtered.length} / ${VISITED_PLACES.length} 個地點`;
+            listEl.innerHTML = '';
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `<div class="text-center py-10 text-xs text-slate-400">找不到符合的地點</div>`;
+                return;
+            }
+
+            filtered.forEach(p => {
+                const item = document.createElement('div');
+                item.id = `sidebar-card-${p.id}`;
+                item.className = `sidebar-item p-3 rounded-2xl border border-sand-200 dark:border-slate-700 bg-sand-50/70 dark:bg-darkbg hover:border-ocean-500 cursor-pointer transition-all ${activePinId === p.id ? 'active-pin' : ''}`;
+                item.onclick = () => {
+                    activePinId = p.id;
+                    if (map && mapMarkers[p.id]) {
+                        map.flyTo(p.coords, 6, { duration: 1.0 });
+                        mapMarkers[p.id].openPopup();
+                    }
+                    highlightSidebarCard(p.id);
+                };
+                item.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 mb-0.5">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${p.isPlan ? '#ff6e40' : '#0284c7'}"></span>
+                            <h4 class="font-bold text-sm text-slate-800 dark:text-white truncate">${p.title}</h4>
+                        </div>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${p.isPlan ? 'bg-coral-50 text-coral-600 dark:bg-coral-600/20 dark:text-coral-300' : 'bg-sand-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'} shrink-0">${p.year}</span>
+                    </div>
+                    <div class="text-[11px] font-medium text-ocean-600 dark:text-sky-400 pl-4">${p.country}</div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 pl-4 mt-1 line-clamp-2">${p.desc}</p>
+                `;
+                listEl.appendChild(item);
+            });
+        }
+
+        function highlightSidebarCard(id) {
+            document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active-pin'));
+            const card = document.getElementById(`sidebar-card-${id}`);
+            if (card) {
+                card.classList.add('active-pin');
+                card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        function resetMapView() {
+            if (map) map.flyTo([28, 30], 2, { duration: 1.0 });
+        }
+
+        document.getElementById('map-search').addEventListener('input', e => renderMapSidebar(e.target.value));
+
+        // --- QGIS GeoJSON 匯入功能（檔案選擇 + 拖曳上傳） ---
+        function toggleGeojsonHelp() {
+            document.getElementById('geojson-help-box').classList.toggle('hidden');
+        }
+
+        function handleGeoJSONFile(file) {
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (!map) initDedicatedMap();
+                    if (importedGeoJsonLayer) map.removeLayer(importedGeoJsonLayer);
+
+                    importedGeoJsonLayer = L.geoJSON(data, {
+                        style: () => ({
+                            color: '#ff6e40',
+                            weight: 3.5,
+                            opacity: 0.9,
+                            fillColor: '#0284c7',
+                            fillOpacity: 0.25
+                        }),
+                        pointToLayer: (feature, latlng) => L.circleMarker(latlng, {
+                            radius: 7,
+                            fillColor: '#ff6e40',
+                            color: '#ffffff',
+                            weight: 2.5,
+                            fillOpacity: 1
+                        }),
+                        onEachFeature: (feature, layer) => {
+                            if (feature.properties && Object.keys(feature.properties).length > 0) {
+                                const propsHtml = Object.entries(feature.properties)
+                                    .slice(0, 6)
+                                    .map(([k, v]) => `<div class="text-xs"><strong class="text-ocean-700">${k}:</strong> ${v}</div>`)
+                                    .join('');
+                                layer.bindPopup(`<div class="bg-white text-slate-800 p-3.5 space-y-1"><div class="text-[10px] font-bold uppercase text-coral-500 mb-1">GeoJSON 圖徵</div>${propsHtml}</div>`);
+                            }
+                        }
+                    }).addTo(map);
+
+                    const bounds = importedGeoJsonLayer.getBounds();
+                    if (bounds.isValid()) map.fitBounds(bounds, { padding: [40, 40] });
+
+                    document.getElementById('clear-geojson-btn').classList.remove('hidden');
+                    showToast(`已成功載入 GeoJSON：${file.name}`);
+                } catch (err) {
+                    showToast('GeoJSON 格式錯誤，請確認是否為 EPSG:4326 的 .geojson 檔');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function clearImportedGeoJSON() {
+            if (importedGeoJsonLayer && map) {
+                map.removeLayer(importedGeoJsonLayer);
+                importedGeoJsonLayer = null;
+            }
+            document.getElementById('clear-geojson-btn').classList.add('hidden');
+            document.getElementById('geojson-file-input').value = '';
+            showToast('已清除匯入的 GeoJSON 圖層');
+        }
+
+        document.getElementById('geojson-file-input').addEventListener('change', e => {
+            if (e.target.files[0]) handleGeoJSONFile(e.target.files[0]);
+        });
+
+        function setupGeoJSONDragDrop() {
+            const dropZone = document.getElementById('map-drop-zone');
+            const overlay = document.getElementById('drop-overlay');
+            ['dragenter', 'dragover'].forEach(ev => {
+                dropZone.addEventListener(ev, e => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    overlay.classList.remove('hidden');
+                });
+            });
+            ['dragleave', 'drop'].forEach(ev => {
+                dropZone.addEventListener(ev, e => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    overlay.classList.add('hidden');
+                });
+            });
+            dropZone.addEventListener('drop', e => {
+                const file = e.dataTransfer.files[0];
+                if (file) handleGeoJSONFile(file);
+            });
+        }
+
+        // --- 沖繩獨旅：每日行程 Tab 切換 ---
+        function switchDayTab(tabId) {
+            document.querySelectorAll('.day-tab-panel').forEach(panel => panel.classList.add('hidden'));
+            document.querySelectorAll('.day-tab-btn').forEach(btn => {
+                btn.classList.remove('bg-ocean-600', 'text-white', 'shadow-sm');
+                btn.classList.add('text-slate-600', 'dark:text-slate-300', 'hover:bg-ocean-50', 'dark:hover:bg-slate-800', 'hover:text-ocean-700');
+            });
+
+            const targetPanel = document.getElementById(`content-${tabId}`);
+            if (targetPanel) {
+                targetPanel.classList.remove('hidden');
+                targetPanel.classList.remove('fade-in');
+                void targetPanel.offsetWidth;
+                targetPanel.classList.add('fade-in');
+            }
+
+            const activeBtn = document.getElementById(`tab-${tabId}`);
+            if (activeBtn) {
+                activeBtn.classList.add('bg-ocean-600', 'text-white', 'shadow-sm');
+                activeBtn.classList.remove('text-slate-600', 'dark:text-slate-300', 'hover:bg-ocean-50', 'dark:hover:bg-slate-800', 'hover:text-ocean-700');
+            }
+        }
+
+        // --- 沖繩獨旅：出發前準備清單（localStorage: okinawa_solo_checklist_v4） ---
+        const STORAGE_KEY = 'okinawa_solo_checklist_v4';
+        const defaultItems = [
+            { id: 'passport', label: '護照', icon: '🛂', category: '證件/金融', done: false },
+            { id: 'credit_card', label: '信用卡', icon: '💳', category: '證件/金融', done: false },
+            { id: 'jpy_cash', label: '日幣現金', icon: '💴', category: '證件/金融', done: false },
+            { id: 'vjw', label: 'VisitJapanWeb更新', icon: '📱', category: '證件/金融', done: false },
+            { id: 'esim', label: 'ESim', icon: '📶', category: '3C電子', done: false },
+            { id: 'jp_license', label: '日文駕照譯本', icon: '📄', category: '證件/金融', done: false },
+            { id: 'tw_license', label: '台灣駕照正本', icon: '🪪', category: '證件/金融', done: false },
+            { id: 'goshuin', label: '御朱印帳', icon: '⛩️', category: '其他小物', done: false },
+            { id: 'powerbank', label: '行動電源', icon: '🔋', category: '3C電子', done: false },
+            { id: 'certificate', label: '結訓令（照片）', icon: '🖼️', category: '其他小物', done: false },
+            { id: 'chargers', label: '充電器（手機、筆電、手錶）', icon: '🔌', category: '3C電子', done: false },
+        ];
+
+        function loadChecklist() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                return saved ? JSON.parse(saved) : defaultItems;
+            } catch (e) {
+                return defaultItems;
+            }
+        }
+
+        function saveChecklist(items) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+            } catch (e) {}
+        }
+
+        function renderChecklist() {
+            const container = document.getElementById('checklist-container');
+            const progressEl = document.getElementById('checklist-progress');
+            const progressBarEl = document.getElementById('checklist-progress-bar');
+            const items = loadChecklist();
+
+            const doneCount = items.filter(i => i.done).length;
+            const percent = items.length ? Math.round((doneCount / items.length) * 100) : 0;
+
+            progressEl.textContent = `${doneCount} / ${items.length} (${percent}%)`;
+            progressBarEl.style.width = `${percent}%`;
+
+            const categoryStyles = {
+                '證件/金融': 'bg-ocean-50 dark:bg-ocean-900/40 text-ocean-700 dark:text-sky-300 border-ocean-100 dark:border-ocean-800',
+                '3C電子': 'bg-coral-50 dark:bg-coral-600/20 text-coral-600 dark:text-coral-300 border-coral-100 dark:border-coral-500/30',
+                '其他小物': 'bg-sand-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 border-sand-200 dark:border-slate-600'
+            };
+
+            container.innerHTML = items.map((item, idx) => `
+                <label class="flex items-center justify-between gap-2.5 p-3.5 rounded-2xl border cursor-pointer transition-all select-none ${
+                    item.done
+                        ? 'bg-ocean-50/70 dark:bg-ocean-900/25 border-ocean-200 dark:border-ocean-800 text-slate-400 line-through'
+                        : 'bg-sand-50 dark:bg-slate-800/70 border-sand-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-ocean-300'
+                }">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleCheckItem(${idx})"
+                            class="w-5 h-5 rounded accent-ocean-600 cursor-pointer shrink-0">
+                        <span class="text-base shrink-0">${item.icon}</span>
+                        <span class="text-sm font-medium truncate">${item.label}</span>
+                    </div>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0 ${item.done ? 'bg-white/60 dark:bg-slate-800 text-slate-400 border-slate-200 dark:border-slate-700' : categoryStyles[item.category]}">
+                        ${item.category}
+                    </span>
+                </label>
+            `).join('');
+        }
+
+        function toggleCheckItem(idx) {
+            const items = loadChecklist();
+            items[idx].done = !items[idx].done;
+            saveChecklist(items);
+            renderChecklist();
+        }
+
+        function resetChecklist() {
+            saveChecklist(defaultItems.map(i => ({ ...i, done: false })));
+            renderChecklist();
+            showToast('已重設準備清單勾選狀態');
+        }
+
+        // --- 一鍵複製 Email ---
+        function copyEmail() {
+            const email = 'kenc03.travel@example.com';
+            const el = document.createElement('input');
+            el.value = email;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+            showToast(`已複製 Email：${email}`);
+        }
+
+        // --- 初始化 ---
+        window.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            renderChecklist();
+            handleRoute();
+        });
+    </script>
+</body>
+</html>
