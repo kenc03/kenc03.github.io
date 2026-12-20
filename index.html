@@ -10,6 +10,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <!-- Leaflet.js CSS & JS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -58,6 +61,49 @@
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
         /* 時間軸尾端隱藏線條 */
         .timeline-item:last-child .timeline-line { display: none; }
+        /* Leaflet 自訂標記與彈窗樣式 */
+        .custom-numbered-marker {
+            background: transparent;
+            border: none;
+        }
+        .marker-pin {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid #ffffff;
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.28);
+            transition: transform 0.2s ease;
+        }
+        .marker-pin:hover {
+            transform: scale(1.15);
+        }
+        .leaflet-popup-content-wrapper {
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.15);
+            padding: 2px;
+        }
+        .leaflet-popup-content {
+            margin: 12px 14px;
+            font-family: "Noto Sans TC", sans-serif;
+        }
+        #okinawa-map {
+            height: 360px;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+            background-color: #e0f2fe;
+        }
+        @media (min-width: 640px) {
+            #okinawa-map {
+                height: 420px;
+            }
+        }
     </style>
 </head>
 <body class="bg-sand-50 text-slate-700 font-sans antialiased selection:bg-ocean-100 selection:text-ocean-900">
@@ -290,6 +336,54 @@
                         做好<strong>保暖裝備</strong>（防風外套/手套/雨衣）、Day 2 提早於 <strong>08:00 前出發</strong>走平面道路，並多利用<strong>道之驛許田</strong>休息。
                     </p>
                 </div>
+            </div>
+        </section>
+
+        <!-- 景點互動地圖 (Leaflet.js + GeoJSON) -->
+        <section class="bg-white rounded-3xl p-5 sm:p-7 shadow-md border border-sand-200">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                <h2 class="text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-xl bg-ocean-100 text-ocean-700 flex items-center justify-center text-base">🗺️</span>
+                    景點互動地圖
+                </h2>
+                <span class="text-xs text-slate-500 font-medium">點擊數字標記可查看時間與交通備註</span>
+            </div>
+
+            <!-- 篩選按鈕群組 -->
+            <div class="flex flex-wrap gap-2 mb-3">
+                <button onclick="filterMapDay('all')" id="map-btn-all" class="map-filter-btn px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold transition-all bg-slate-800 text-white shadow-sm">
+                    全部顯示 (10)
+                </button>
+                <button onclick="filterMapDay('Day 1 (1/20)')" id="map-btn-day1" class="map-filter-btn px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold transition-all bg-sand-100 text-slate-600 hover:bg-sky-50 hover:text-sky-700">
+                    Day 1 (1/20)
+                </button>
+                <button onclick="filterMapDay('Day 2 (1/21)')" id="map-btn-day2" class="map-filter-btn px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold transition-all bg-sand-100 text-slate-600 hover:bg-orange-50 hover:text-orange-600">
+                    Day 2 (1/21)
+                </button>
+                <button onclick="filterMapDay('Day 3 (1/22)')" id="map-btn-day3" class="map-filter-btn px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold transition-all bg-sand-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700">
+                    Day 3 (1/22)
+                </button>
+            </div>
+
+            <!-- 顏色圖例 -->
+            <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-600 mb-4 px-1">
+                <div class="flex items-center gap-1.5">
+                    <span class="w-3 h-3 rounded-full inline-block ring-2 ring-sky-200" style="background-color: #0284c7;"></span>
+                    <span><strong>Day 1</strong> 那霸市區與瀨長島</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <span class="w-3 h-3 rounded-full inline-block ring-2 ring-orange-200" style="background-color: #f97316;"></span>
+                    <span><strong>Day 2</strong> 北部與西海岸</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <span class="w-3 h-3 rounded-full inline-block ring-2 ring-emerald-200" style="background-color: #10b981;"></span>
+                    <span><strong>Day 3</strong> 南部海岸與玉泉洞</span>
+                </div>
+            </div>
+
+            <!-- 地圖容器 -->
+            <div class="rounded-2xl overflow-hidden border border-sand-200 shadow-inner">
+                <div id="okinawa-map"></div>
             </div>
         </section>
 
@@ -569,10 +663,6 @@
         </section>
     </main>
 
-    <footer class="bg-sand-100 border-t border-sand-200 py-7 text-center text-xs text-slate-500">
-        <p>祝您沖繩與名古屋獨旅平安順利 🌺✈</p>
-    </footer>
-
     <script>
         // --- 1. 每日行程 Tab 切換 ---
         function switchTab(tabId) {
@@ -676,8 +766,187 @@
             renderChecklist();
         }
 
+        // --- 3. Leaflet.js 互動地圖 (Oki_visit GeoJSON) ---
+        const okiVisitGeoJSON = {
+            "type": "FeatureCollection",
+            "name": "Oki_visit",
+            "crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+            "features": [
+                { "type": "Feature", "properties": { "天數": "Day 1 (1/20)", "順序": 1, "建議時間": "11:00–12:15", "景點名稱": "波上宮", "區域": "那霸市區", "建議交通": "單軌電車/步行", "緯度 (Latitude, EPSG:4326)": 26.2206, "經度 (Longitude, EPSG:4326)": 127.6711, "備註": "懸崖上的神社，祈求旅途平安、寫御朱印" }, "geometry": { "type": "Point", "coordinates": [ 127.6711, 26.2206 ] } },
+                { "type": "Feature", "properties": { "天數": "Day 1 (1/20)", "順序": 2, "建議時間": "12:45–14:00", "景點名稱": "泊いゆまち（泊港漁市場）", "區域": "那霸市區", "建議交通": "步行/公車/計程車", "緯度 (Latitude, EPSG:4326)": 26.2294, "經度 (Longitude, EPSG:4326)": 127.6761, "備註": "中午前後吃生魚片/海鮮丼當午餐，下午攤位陸續收攤" }, "geometry": { "type": "Point", "coordinates": [ 127.6761, 26.2294 ] } },
+                { "type": "Feature", "properties": { "天數": "Day 1 (1/20)", "順序": 3, "建議時間": "15:00–16:30", "景點名稱": "瀨長島（Umikaji Terrace）", "區域": "豐見城市", "建議交通": "赤嶺站直達接駁巴士 (TK02)", "緯度 (Latitude, EPSG:4326)": 26.1764, "經度 (Longitude, EPSG:4326)": 127.6431, "備註": "純白地中海風建築，看海、看飛機起降與夕陽" }, "geometry": { "type": "Point", "coordinates": [ 127.6431, 26.1764 ] } },
+                { "type": "Feature", "properties": { "天數": "Day 1 (1/20)", "順序": 4, "建議時間": "17:30–20:30", "景點名稱": "國際通", "區域": "那霸市區", "建議交通": "單軌電車/步行", "緯度 (Latitude, EPSG:4326)": 26.2151, "經度 (Longitude, EPSG:4326)": 127.6845, "備註": "晚餐、逛街、採買伴手禮" }, "geometry": { "type": "Point", "coordinates": [ 127.6845, 26.2151 ] } },
+                { "type": "Feature", "properties": { "天數": "Day 2 (1/21)", "順序": 1, "建議時間": "10:15–11:45", "景點名稱": "古宇利島（古宇利大橋）", "區域": "今歸仁村", "建議交通": "租車自駕/騎車", "緯度 (Latitude, EPSG:4326)": 26.7052, "經度 (Longitude, EPSG:4326)": 128.0185, "備註": "建議08:30前出發，走跨海大橋欣賞海景、可吃蝦蝦飯" }, "geometry": { "type": "Point", "coordinates": [ 128.0185, 26.7052 ] } },
+                { "type": "Feature", "properties": { "天數": "Day 2 (1/21)", "順序": 2, "建議時間": "12:30–13:45", "景點名稱": "萬座毛", "區域": "恩納村", "建議交通": "租車自駕/騎車", "緯度 (Latitude, EPSG:4326)": 26.5049, "經度 (Longitude, EPSG:4326)": 127.8501, "備註": "象鼻岩珊瑚礁斷崖步道，停留約40–60分鐘" }, "geometry": { "type": "Point", "coordinates": [ 127.8501, 26.5049 ] } },
+                { "type": "Feature", "properties": { "天數": "Day 2 (1/21)", "順序": 3, "建議時間": "14:30–15:45", "景點名稱": "殘波岬 & 燈塔", "區域": "讀谷村", "建議交通": "租車自駕/騎車", "緯度 (Latitude, EPSG:4326)": 26.4408, "經度 (Longitude, EPSG:4326)": 127.7118, "備註": "燈塔開放至16:30，請務必於關閉前抵達" }, "geometry": { "type": "Point", "coordinates": [ 127.7118, 26.4408 ] } },
+                { "type": "Feature", "properties": { "天數": "Day 2 (1/21)", "順序": 4, "建議時間": "16:30–20:00", "景點名稱": "美國村", "區域": "北谷町", "建議交通": "租車自駕/騎車", "緯度 (Latitude, EPSG:4326)": 26.3168, "經度 (Longitude, EPSG:4326)": 127.7575, "備註": "美式海濱商圈看夕陽、逛街與吃晚餐" }, "geometry": { "type": "Point", "coordinates": [ 127.7575, 26.3168 ] } },
+                { "type": "Feature", "properties": { "天數": "Day 3 (1/22)", "順序": 1, "建議時間": "09:30–12:00", "景點名稱": "玉泉洞（沖繩世界）", "區域": "南城市", "建議交通": "租車自駕/騎車", "緯度 (Latitude, EPSG:4326)": 26.1394, "經度 (Longitude, EPSG:4326)": 127.7495, "備註": "天然鐘乳石洞、傳統太鼓表演，停留約2–2.5小時" }, "geometry": { "type": "Point", "coordinates": [ 127.7495, 26.1394 ] } },
+                { "type": "Feature", "properties": { "天數": "Day 3 (1/22)", "順序": 2, "建議時間": "12:30–14:30", "景點名稱": "知念岬公園", "區域": "南城市", "建議交通": "租車自駕/騎車", "緯度 (Latitude, EPSG:4326)": 26.1729, "經度 (Longitude, EPSG:4326)": 127.8323, "備註": "絕美海岸展望台，附近可找海景咖啡廳用餐，傍晚返回還車" }, "geometry": { "type": "Point", "coordinates": [ 127.8323, 26.1729 ] } }
+            ]
+        };
+
+        const DAY_COLORS = {
+            'Day 1 (1/20)': '#0284c7', // Ocean Blue
+            'Day 2 (1/21)': '#f97316', // Coral Orange
+            'Day 3 (1/22)': '#10b981'  // Emerald Green
+        };
+
+        let okinawaMap = null;
+        let mapLayerGroups = {};
+        let allBounds = [];
+
+        function initOkinawaMap() {
+            const mapEl = document.getElementById('okinawa-map');
+            if (!mapEl || typeof L === 'undefined') return;
+
+            okinawaMap = L.map('okinawa-map', {
+                scrollWheelZoom: false
+            }).setView([26.35, 127.80], 10);
+
+            // 主要底圖：ESRI World Street Map（免費、免 API Key、無 Access blocked 問題）
+            const primaryTiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+                attribution: 'Tiles &copy; Esri',
+                maxZoom: 19
+            }).addTo(okinawaMap);
+
+            // 備援底圖：若主要圖磚載入失敗，自動切換至 ESRI World Topo Map
+            let fallbackActivated = false;
+            primaryTiles.on('tileerror', function () {
+                if (fallbackActivated) return;
+                fallbackActivated = true;
+                okinawaMap.removeLayer(primaryTiles);
+                L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
+                    attribution: 'Tiles &copy; Esri',
+                    maxZoom: 19
+                }).addTo(okinawaMap);
+            });
+
+            // 確保容器尺寸正確渲染（避免底圖缺漏或灰塊）
+            setTimeout(() => {
+                if (okinawaMap) okinawaMap.invalidateSize();
+            }, 250);
+            window.addEventListener('resize', () => {
+                if (okinawaMap) okinawaMap.invalidateSize();
+            });
+
+            // 依天數分組並依順序排序
+            const grouped = {};
+            okiVisitGeoJSON.features.forEach(feature => {
+                const day = feature.properties['天數'];
+                if (!grouped[day]) grouped[day] = [];
+                grouped[day].push(feature);
+            });
+
+            Object.keys(grouped).forEach(day => {
+                const color = DAY_COLORS[day] || '#0284c7';
+                const features = grouped[day].sort((a, b) => a.properties['順序'] - b.properties['順序']);
+                const groupLayer = L.layerGroup().addTo(okinawaMap);
+                const latLngs = [];
+
+                features.forEach(f => {
+                    const [lng, lat] = f.geometry.coordinates;
+                    const p = f.properties;
+                    latLngs.push([lat, lng]);
+                    allBounds.push([lat, lng]);
+
+                    const icon = L.divIcon({
+                        className: 'custom-numbered-marker',
+                        html: `<div class="marker-pin" style="background-color: ${color};">${p['順序']}</div>`,
+                        iconSize: [30, 30],
+                        iconAnchor: [15, 15],
+                        popupAnchor: [0, -14]
+                    });
+
+                    const popupHtml = `
+                        <div style="min-width: 210px; line-height: 1.45;">
+                            <div style="display:flex; align-items:center; gap:6px; margin-bottom:6px;">
+                                <span style="background:${color}; color:#fff; font-size:10px; font-weight:700; padding:2px 8px; border-radius:999px;">
+                                    ${p['天數']}・#${p['順序']}
+                                </span>
+                                <span style="font-size:11px; color:#64748b;">${p['區域']}</span>
+                            </div>
+                            <div style="font-size:14px; font-weight:800; color:#0f172a; margin-bottom:4px;">
+                                ${p['景點名稱']}
+                            </div>
+                            <div style="font-size:12px; color:#334155; margin-bottom:2px;">
+                                <strong>🕒 時間：</strong>${p['建議時間']}
+                            </div>
+                            <div style="font-size:12px; color:#334155; margin-bottom:4px;">
+                                <strong>🚗 交通：</strong>${p['建議交通']}
+                            </div>
+                            <div style="font-size:11px; color:#475569; background:#f8fafc; border-left:3px solid ${color}; padding:5px 8px; border-radius:4px;">
+                                ${p['備註']}
+                            </div>
+                        </div>
+                    `;
+
+                    L.marker([lat, lng], { icon }).bindPopup(popupHtml).addTo(groupLayer);
+                });
+
+                mapLayerGroups[day] = {
+                    layer: groupLayer,
+                    bounds: L.latLngBounds(latLngs)
+                };
+            });
+
+            if (allBounds.length > 0) {
+                okinawaMap.fitBounds(L.latLngBounds(allBounds), { padding: [36, 36] });
+            }
+        }
+
+        function filterMapDay(selectedDay) {
+            if (!okinawaMap) return;
+
+            // 更新按鈕樣式
+            const btnMap = {
+                'all': { id: 'map-btn-all', activeClass: ['bg-slate-800', 'text-white', 'shadow-sm'] },
+                'Day 1 (1/20)': { id: 'map-btn-day1', activeClass: ['bg-sky-600', 'text-white', 'shadow-sm'] },
+                'Day 2 (1/21)': { id: 'map-btn-day2', activeClass: ['bg-orange-500', 'text-white', 'shadow-sm'] },
+                'Day 3 (1/22)': { id: 'map-btn-day3', activeClass: ['bg-emerald-500', 'text-white', 'shadow-sm'] }
+            };
+
+            Object.values(btnMap).forEach(cfg => {
+                const btn = document.getElementById(cfg.id);
+                if (!btn) return;
+                btn.classList.remove('bg-slate-800', 'bg-sky-600', 'bg-orange-500', 'bg-emerald-500', 'text-white', 'shadow-sm');
+                btn.classList.add('bg-sand-100', 'text-slate-600');
+            });
+
+            const activeCfg = btnMap[selectedDay];
+            if (activeCfg) {
+                const activeBtn = document.getElementById(activeCfg.id);
+                if (activeBtn) {
+                    activeBtn.classList.remove('bg-sand-100', 'text-slate-600');
+                    activeBtn.classList.add(...activeCfg.activeClass);
+                }
+            }
+
+            // 顯示/隱藏圖層並平滑縮放
+            if (selectedDay === 'all') {
+                Object.values(mapLayerGroups).forEach(g => okinawaMap.addLayer(g.layer));
+                if (allBounds.length > 0) {
+                    okinawaMap.fitBounds(L.latLngBounds(allBounds), { padding: [36, 36] });
+                }
+            } else {
+                Object.keys(mapLayerGroups).forEach(day => {
+                    if (day === selectedDay) {
+                        okinawaMap.addLayer(mapLayerGroups[day].layer);
+                    } else {
+                        okinawaMap.removeLayer(mapLayerGroups[day].layer);
+                    }
+                });
+                if (mapLayerGroups[selectedDay]) {
+                    okinawaMap.fitBounds(mapLayerGroups[selectedDay].bounds, { padding: [48, 48], maxZoom: 13 });
+                }
+            }
+            setTimeout(() => {
+                if (okinawaMap) okinawaMap.invalidateSize();
+            }, 150);
+        }
+
         window.onload = function() {
             renderChecklist();
+            initOkinawaMap();
         };
     </script>
 </body>
